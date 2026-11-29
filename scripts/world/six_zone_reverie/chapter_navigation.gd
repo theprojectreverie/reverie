@@ -63,6 +63,7 @@ static func _target(zone: Node2D, node: Node2D, title: String, detail: String, q
 	var result := {"title":title,"text":detail,"quest_id":quest_id,"valid":is_instance_valid(node),"destination":destination,"portal":destination>=0}
 	if is_instance_valid(node):
 		result["position"] = node.global_position
+		result["approach_radius"] = maxf(12.0, float(node.get("interaction_radius"))*0.65) if node is Interactable else (0.0 if destination >= 0 else 42.0)
 		result["arrow_height"] = 72.0 if destination >= 0 else (190.0 if node.name == "GeraldChallenge" else 112.0)
 		var player := zone.get("checkpoint_player") as Node2D
 		if is_instance_valid(player):

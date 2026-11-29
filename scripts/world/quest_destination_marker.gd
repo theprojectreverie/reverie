@@ -9,6 +9,22 @@ var _distance := INF
 @export var tutorial_mode := ""
 @onready var _arrow: Sprite2D = $GuideArrow
 var _height := 82.0
+var _route := preload("res://scripts/world/quest_guide_route.gd").new()
+var _route_position := Vector2.ZERO
+var _route_active := false
+
+func _route_to(player: Node2D, target: Vector2, reach: float) -> void:
+	_route_active = false
+	if not player is CharacterBody2D:
+		return
+	var result: Dictionary = _route.update(player, target, reach)
+	if not result.get("valid",false):
+		visible = false
+		return
+	if not result.get("direct",false):
+		_route_active = true
+		_route_position = result.position
+
 
 func _ready() -> void:
 	z_index = 35
@@ -34,6 +50,7 @@ func _process(delta: float) -> void:
 			global_position = target.global_position
 			_height = 72.0 if tutorial_mode == "bedroom" else 108.0
 			_distance = player.global_position.distance_to(global_position)
+			_route_to(player, global_position, 0.0 if tutorial_mode == "bedroom" else 42.0)
 			_animate_nodes()
 		return
 	if chapter != null and (str(chapter.name).begins_with("StandaloneZone") or chapter.name=="StandaloneVillage"):
@@ -44,6 +61,7 @@ func _process(delta: float) -> void:
 			global_position = guidance.position
 			_height = float(guidance.get("arrow_height", 100.0))
 			_distance = player.global_position.distance_to(global_position)
+			_route_to(player, global_position, float(guidance.get("approach_radius", 0.0 if guidance.get("portal",false) else 42.0)))
 			_animate_nodes()
 		return
 	var quest_id: String = GameState.quest_domain.tracked_quest()
@@ -77,6 +95,7 @@ func _process(delta: float) -> void:
 	var marker_player_position: Vector2 = marker_player.global_position if marker_player is Node2D else GameState.quest_domain._find_player_position()
 	_distance = marker_player_position.distance_to(global_position)
 	visible = true
+	_route_to(marker_player,global_position,42.0)
 	_animate_nodes()
 
 
@@ -85,12 +104,26 @@ func _animate_nodes() -> void:
 		return
 	# The arrow is an authored texture. Move and rotate it, never generate artwork.
 	var bob := sin(_time * 3.1) * 5.0
-	var local_anchor := Vector2(0, -_height + bob)
+	var local_anchor := to_local(_route_position) + Vector2(0,-48+bob) if _route_active else Vector2(0, -_height + bob)
 	var canvas := get_global_transform_with_canvas()
 	var projected := canvas * local_anchor
 	var viewport := get_viewport_rect().size
-	var margin := Vector2(48, 90)
-	var safe := Rect2(margin, (viewport - margin * 2.0).max(Vector2.ONE))
+	var zoom := maxf(0.01,canvas.get_scale().abs().y)
+	var portrait := viewport.x / maxf(1.0,viewport.y) < 0.85
+	_arrow.scale = Vector2.ONE * (1.65 if portrait else 1.10) / zoom
+	# Avoid the chapter HUD's party panel, minimap, right-side buttons and touch controls.
+	# The opening scenes use their own simpler HUD and need only a narrow inset.
+	var chapter := get_parent()
+	var full_hud := chapter != null and (str(chapter.name).begins_with("StandaloneZone") or chapter.name == "StandaloneVillage")
+	var low := Vector2(64,100)
+	var high := Vector2(64,110)
+	if full_hud:
+		low = Vector2(90,300) if portrait else Vector2(230,100)
+		high = Vector2(240,380) if portrait else Vector2(260,110)
+	elif portrait:
+		low = Vector2(90,180)
+		high = Vector2(90,260)
+	var safe := Rect2(low,(viewport-low-high).max(Vector2.ONE))
 	if safe.has_point(projected):
 		_arrow.position = local_anchor
 		_arrow.rotation = 0.0
