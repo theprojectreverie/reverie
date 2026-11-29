@@ -18,6 +18,62 @@
 
 [ext_resource type="Texture2D" path="res://assets/environment/regional_life/village/ambient2.png" id="ambient2_tex"]
 
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/village/village_cat.png" id="village_cat_tex"]
+
+[sub_resource type="AtlasTexture" id="village_cat_0"]
+
+atlas = ExtResource("village_cat_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="village_cat_1"]
+
+atlas = ExtResource("village_cat_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="village_cat_2"]
+
+atlas = ExtResource("village_cat_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="village_cat_3"]
+
+atlas = ExtResource("village_cat_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="village_cat_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("village_cat_0")}, {"duration": 1.0, "texture": SubResource("village_cat_1")}, {"duration": 1.0, "texture": SubResource("village_cat_2")}, {"duration": 1.0, "texture": SubResource("village_cat_3")}], "loop": true, "name": &"idle", "speed": 2.5}]
+
+[sub_resource type="Animation" id="village_cat_motion"]
+
+resource_name = "ambient"
+
+loop_mode = 1
+
+length = 2.6
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("Pivot:scale")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.3, 2.6), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(1,1), Vector2(1.02,1.035), Vector2(1,1)]}
+
+[sub_resource type="AnimationLibrary" id="village_cat_library"]
+
+_data = {&"ambient": SubResource("village_cat_motion")}
+
 [sub_resource type="AtlasTexture" id="ambient2_0"]
 
 atlas = ExtResource("ambient2_tex")
@@ -454,5 +510,29 @@ autoplay = "idle"
 [node name="AnimationPlayer" type="AnimationPlayer" parent="CopperChimes1"]
 
 libraries = {&"": SubResource("ambient2_library")}
+
+autoplay = "ambient"
+
+[node name="VillageCat" type="Node2D" parent="."]
+
+position = Vector2(-1900, 108)
+
+[node name="Pivot" type="Node2D" parent="VillageCat"]
+
+[node name="Art" type="AnimatedSprite2D" parent="VillageCat/Pivot"]
+
+scale = Vector2(0.28, 0.28)
+
+position = Vector2(0, -15.68)
+
+sprite_frames = SubResource("village_cat_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="VillageCat"]
+
+libraries = {&"": SubResource("village_cat_library")}
 
 autoplay = "ambient"

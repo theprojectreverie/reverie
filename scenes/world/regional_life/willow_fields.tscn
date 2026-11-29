@@ -18,6 +18,118 @@
 
 [ext_resource type="Texture2D" path="res://assets/environment/regional_life/willow_fields/ambient2.png" id="ambient2_tex"]
 
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/willow_fields/field_rabbit.png" id="field_rabbit_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/willow_fields/field_reeds.png" id="field_reeds_tex"]
+
+[sub_resource type="AtlasTexture" id="field_reeds_0"]
+
+atlas = ExtResource("field_reeds_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_reeds_1"]
+
+atlas = ExtResource("field_reeds_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_reeds_2"]
+
+atlas = ExtResource("field_reeds_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_reeds_3"]
+
+atlas = ExtResource("field_reeds_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="field_reeds_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("field_reeds_0")}, {"duration": 1.0, "texture": SubResource("field_reeds_1")}, {"duration": 1.0, "texture": SubResource("field_reeds_2")}, {"duration": 1.0, "texture": SubResource("field_reeds_3")}], "loop": true, "name": &"idle", "speed": 2.5}]
+
+[sub_resource type="Animation" id="field_reeds_motion"]
+
+resource_name = "ambient"
+
+loop_mode = 1
+
+length = 2.6
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("Pivot:rotation")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.3, 2.6), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [-0.055,0.055,-0.055]}
+
+[sub_resource type="AnimationLibrary" id="field_reeds_library"]
+
+_data = {&"ambient": SubResource("field_reeds_motion")}
+
+[sub_resource type="AtlasTexture" id="field_rabbit_0"]
+
+atlas = ExtResource("field_rabbit_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_rabbit_1"]
+
+atlas = ExtResource("field_rabbit_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_rabbit_2"]
+
+atlas = ExtResource("field_rabbit_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="field_rabbit_3"]
+
+atlas = ExtResource("field_rabbit_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="field_rabbit_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("field_rabbit_0")}, {"duration": 1.0, "texture": SubResource("field_rabbit_1")}, {"duration": 1.0, "texture": SubResource("field_rabbit_2")}, {"duration": 1.0, "texture": SubResource("field_rabbit_3")}], "loop": true, "name": &"idle", "speed": 2.5}]
+
+[sub_resource type="Animation" id="field_rabbit_motion"]
+
+resource_name = "ambient"
+
+loop_mode = 1
+
+length = 2.6
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("Pivot:scale")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.3, 2.6), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(1,1), Vector2(1.02,1.035), Vector2(1,1)]}
+
+[sub_resource type="AnimationLibrary" id="field_rabbit_library"]
+
+_data = {&"ambient": SubResource("field_rabbit_motion")}
+
 [sub_resource type="AtlasTexture" id="ambient2_0"]
 
 atlas = ExtResource("ambient2_tex")
@@ -518,5 +630,53 @@ autoplay = "idle"
 [node name="AnimationPlayer" type="AnimationPlayer" parent="GoldenWheat3"]
 
 libraries = {&"": SubResource("ambient2_library")}
+
+autoplay = "ambient"
+
+[node name="FieldRabbit" type="Node2D" parent="."]
+
+position = Vector2(-1920, 1520)
+
+[node name="Pivot" type="Node2D" parent="FieldRabbit"]
+
+[node name="Art" type="AnimatedSprite2D" parent="FieldRabbit/Pivot"]
+
+scale = Vector2(0.29, 0.29)
+
+position = Vector2(0, -16.24)
+
+sprite_frames = SubResource("field_rabbit_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="FieldRabbit"]
+
+libraries = {&"": SubResource("field_rabbit_library")}
+
+autoplay = "ambient"
+
+[node name="FieldReeds" type="Node2D" parent="."]
+
+position = Vector2(-1780, 1430)
+
+[node name="Pivot" type="Node2D" parent="FieldReeds"]
+
+[node name="Art" type="AnimatedSprite2D" parent="FieldReeds/Pivot"]
+
+scale = Vector2(0.4, 0.4)
+
+position = Vector2(0, -22.40)
+
+sprite_frames = SubResource("field_reeds_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="FieldReeds"]
+
+libraries = {&"": SubResource("field_reeds_library")}
 
 autoplay = "ambient"
