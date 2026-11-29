@@ -16,6 +16,62 @@
 
 [ext_resource type="Texture2D" path="res://assets/environment/regional_life/willow_fields/extra2_walk.png" id="extra2_walk_tex"]
 
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/willow_fields/ambient2.png" id="ambient2_tex"]
+
+[sub_resource type="AtlasTexture" id="ambient2_0"]
+
+atlas = ExtResource("ambient2_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ambient2_1"]
+
+atlas = ExtResource("ambient2_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ambient2_2"]
+
+atlas = ExtResource("ambient2_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="ambient2_3"]
+
+atlas = ExtResource("ambient2_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="ambient2_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("ambient2_0")}, {"duration": 1.0, "texture": SubResource("ambient2_1")}, {"duration": 1.0, "texture": SubResource("ambient2_2")}, {"duration": 1.0, "texture": SubResource("ambient2_3")}], "loop": true, "name": &"idle", "speed": 2.5}]
+
+[sub_resource type="Animation" id="ambient2_motion"]
+
+resource_name = "ambient"
+
+loop_mode = 1
+
+length = 2.4
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("Pivot:rotation")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.2, 2.4), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [-0.09, 0.09, -0.09]}
+
+[sub_resource type="AnimationLibrary" id="ambient2_library"]
+
+_data = {&"ambient": SubResource("ambient2_motion")}
+
 [sub_resource type="AtlasTexture" id="npc_walk0"]
 
 atlas = ExtResource("npc_walk_tex")
@@ -392,3 +448,75 @@ collision_mask = 7
 position = Vector2(0,-4)
 
 shape = SubResource("feet")
+
+[node name="GoldenWheat1" type="Node2D" parent="."]
+
+position = Vector2(-1850, 1660)
+
+[node name="Pivot" type="Node2D" parent="GoldenWheat1"]
+
+[node name="Art" type="AnimatedSprite2D" parent="GoldenWheat1/Pivot"]
+
+scale = Vector2(0.300, 0.300)
+
+position = Vector2(0, -16.80)
+
+sprite_frames = SubResource("ambient2_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="GoldenWheat1"]
+
+libraries = {&"": SubResource("ambient2_library")}
+
+autoplay = "ambient"
+
+[node name="GoldenWheat2" type="Node2D" parent="."]
+
+position = Vector2(-1780, 1660)
+
+[node name="Pivot" type="Node2D" parent="GoldenWheat2"]
+
+[node name="Art" type="AnimatedSprite2D" parent="GoldenWheat2/Pivot"]
+
+scale = Vector2(0.255, 0.255)
+
+position = Vector2(0, -14.28)
+
+sprite_frames = SubResource("ambient2_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="GoldenWheat2"]
+
+libraries = {&"": SubResource("ambient2_library")}
+
+autoplay = "ambient"
+
+[node name="GoldenWheat3" type="Node2D" parent="."]
+
+position = Vector2(-1690, 1660)
+
+[node name="Pivot" type="Node2D" parent="GoldenWheat3"]
+
+[node name="Art" type="AnimatedSprite2D" parent="GoldenWheat3/Pivot"]
+
+scale = Vector2(0.255, 0.255)
+
+position = Vector2(0, -14.28)
+
+sprite_frames = SubResource("ambient2_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="GoldenWheat3"]
+
+libraries = {&"": SubResource("ambient2_library")}
+
+autoplay = "ambient"
