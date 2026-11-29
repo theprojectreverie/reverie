@@ -1,4 +1,277 @@
 {
+  "ambient_village_extra1": {
+    "start": "01",
+    "caption": "Seamstress",
+    "nodes": {
+      "01": {
+        "speaker": "Seamstress",
+        "portrait_asset": "res://assets/environment/regional_life/village/extra1_portrait.png",
+        "text": "I still mend clothes from the old houses. A good stitch lasts longer than a hurried one."
+      }
+    }
+  },
+  "ambient_village_extra2": {
+    "start": "01",
+    "caption": "Carpenter",
+    "nodes": {
+      "01": {
+        "speaker": "Carpenter",
+        "portrait_asset": "res://assets/environment/regional_life/village/extra2_portrait.png",
+        "text": "A little patient work can give even weathered wood a second life."
+      }
+    }
+  },
+  "ambient_royal_gardens_extra1": {
+    "start": "01",
+    "caption": "Royal Knight",
+    "nodes": {
+      "01": {
+        "speaker": "Royal Knight",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gardens/extra1_portrait.png",
+        "text": "The gardens are under our watch. You are welcome to walk the paths."
+      }
+    }
+  },
+  "ambient_royal_gardens_extra2": {
+    "start": "01",
+    "caption": "Shield Knight",
+    "nodes": {
+      "01": {
+        "speaker": "Shield Knight",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gardens/extra2_portrait.png",
+        "text": "I keep my shield ready, but I have no quarrel with travelers."
+      }
+    }
+  },
+  "ambient_royal_gate_extra1": {
+    "start": "01",
+    "caption": "Merchant",
+    "nodes": {
+      "01": {
+        "speaker": "Merchant",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gate/extra1_portrait.png",
+        "text": "Fresh goods arrive whenever the city gates open. Have a look around the market."
+      }
+    }
+  },
+  "ambient_royal_gate_extra2": {
+    "start": "01",
+    "caption": "City Watchman",
+    "nodes": {
+      "01": {
+        "speaker": "City Watchman",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gate/extra2_portrait.png",
+        "text": "Mind the patrols and keep the thoroughfare clear."
+      }
+    }
+  },
+  "ambient_willow_fields_extra1": {
+    "start": "01",
+    "caption": "Shepherd",
+    "nodes": {
+      "01": {
+        "speaker": "Shepherd",
+        "portrait_asset": "res://assets/environment/regional_life/willow_fields/extra1_portrait.png",
+        "text": "The grass is sweetest near the river, but I keep the flock away from the crossing."
+      }
+    }
+  },
+  "ambient_willow_fields_extra2": {
+    "start": "01",
+    "caption": "Farmhand",
+    "nodes": {
+      "01": {
+        "speaker": "Farmhand",
+        "portrait_asset": "res://assets/environment/regional_life/willow_fields/extra2_portrait.png",
+        "text": "There is always another basket to fill before sunset."
+      }
+    }
+  },
+  "ambient_elderwood_grove_extra1": {
+    "start": "01",
+    "caption": "Shrine Pilgrim",
+    "nodes": {
+      "01": {
+        "speaker": "Shrine Pilgrim",
+        "portrait_asset": "res://assets/environment/regional_life/elderwood_grove/extra1_portrait.png",
+        "text": "I come to the water to listen. The grove has a way of quieting the mind."
+      }
+    }
+  },
+  "ambient_elderwood_grove_extra2": {
+    "start": "01",
+    "caption": "Water Scholar",
+    "nodes": {
+      "01": {
+        "speaker": "Water Scholar",
+        "portrait_asset": "res://assets/environment/regional_life/elderwood_grove/extra2_portrait.png",
+        "text": "The currents carry little traces of magic. Observe before you disturb them."
+      }
+    }
+  },
+  "ambient_forsaken_ruins_extra1": {
+    "start": "01",
+    "caption": "Ruins Caretaker",
+    "nodes": {
+      "01": {
+        "speaker": "Ruins Caretaker",
+        "portrait_asset": "res://assets/environment/regional_life/forsaken_ruins/extra1_portrait.png",
+        "text": "I tend the lanterns so the old paths are not forgotten."
+      }
+    }
+  },
+  "ambient_forsaken_ruins_extra2": {
+    "start": "01",
+    "caption": "Wandering Pilgrim",
+    "nodes": {
+      "01": {
+        "speaker": "Wandering Pilgrim",
+        "portrait_asset": "res://assets/environment/regional_life/forsaken_ruins/extra2_portrait.png",
+        "text": "Some memories linger here long after the people who made them."
+      }
+    }
+  },
+  "ambient_ruined_tower_extra1": {
+    "start": "01",
+    "caption": "Eclipse Guard",
+    "nodes": {
+      "01": {
+        "speaker": "Eclipse Guard",
+        "portrait_asset": "res://assets/environment/regional_life/ruined_tower/extra1_portrait.png",
+        "text": "The halls beyond are watched. Take care as you ascend."
+      }
+    }
+  },
+  "ambient_ruined_tower_extra2": {
+    "start": "01",
+    "caption": "Court Attendant",
+    "nodes": {
+      "01": {
+        "speaker": "Court Attendant",
+        "portrait_asset": "res://assets/environment/regional_life/ruined_tower/extra2_portrait.png",
+        "text": "I tend the court chambers. The tower is quieter than it once was."
+      }
+    }
+  },
+  "ambient_village": {
+    "start": "01",
+    "caption": "Herbalist",
+    "nodes": {
+      "01": {
+        "speaker": "Herbalist",
+        "portrait_asset": "res://assets/environment/regional_life/village/portrait.png",
+        "text": "I gather herbs where the old village paths are quiet. Even here, new leaves find a way through the earth.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Herbalist",
+        "portrait_asset": "res://assets/environment/regional_life/village/portrait.png",
+        "text": "Take care near the others. I came to gather herbs, not to fight."
+      }
+    }
+  },
+  "ambient_royal_gardens": {
+    "start": "01",
+    "caption": "Gardener",
+    "nodes": {
+      "01": {
+        "speaker": "Gardener",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gardens/portrait.png",
+        "text": "The roses need patience, not magic. A little water and a little care can make a remarkable difference.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Gardener",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gardens/portrait.png",
+        "text": "If you have time, listen to the birds by the basin."
+      }
+    }
+  },
+  "ambient_royal_gate": {
+    "start": "01",
+    "caption": "Bookseller",
+    "nodes": {
+      "01": {
+        "speaker": "Bookseller",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gate/portrait.png",
+        "text": "I keep a ledger of the books that pass through Pearl City. The best stories never stay on the shelf for long.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Bookseller",
+        "portrait_asset": "res://assets/environment/regional_life/royal_gate/portrait.png",
+        "text": "The streets are busy today. Keep an eye on the patrols."
+      }
+    }
+  },
+  "ambient_willow_fields": {
+    "start": "01",
+    "caption": "Farmer",
+    "nodes": {
+      "01": {
+        "speaker": "Farmer",
+        "portrait_asset": "res://assets/environment/regional_life/willow_fields/portrait.png",
+        "text": "The river keeps our fields alive. I check the wheel and baskets before the sun sets.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Farmer",
+        "portrait_asset": "res://assets/environment/regional_life/willow_fields/portrait.png",
+        "text": "The crossing is farther along the road. Mind your footing near the water."
+      }
+    }
+  },
+  "ambient_elderwood_grove": {
+    "start": "01",
+    "caption": "Shrine Keeper",
+    "nodes": {
+      "01": {
+        "speaker": "Shrine Keeper",
+        "portrait_asset": "res://assets/environment/regional_life/elderwood_grove/portrait.png",
+        "text": "The lilies follow the current. Some open only when the water is still.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Shrine Keeper",
+        "portrait_asset": "res://assets/environment/regional_life/elderwood_grove/portrait.png",
+        "text": "Walk gently beside the shrine. The grove is quieter than it first appears."
+      }
+    }
+  },
+  "ambient_forsaken_ruins": {
+    "start": "01",
+    "caption": "Relic Archivist",
+    "nodes": {
+      "01": {
+        "speaker": "Relic Archivist",
+        "portrait_asset": "res://assets/environment/regional_life/forsaken_ruins/portrait.png",
+        "text": "Not every relic needs to be disturbed. Some deserve only a moment of remembrance.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Relic Archivist",
+        "portrait_asset": "res://assets/environment/regional_life/forsaken_ruins/portrait.png",
+        "text": "Keep your lantern close when you walk among the ruins."
+      }
+    }
+  },
+  "ambient_ruined_tower": {
+    "start": "01",
+    "caption": "Eclipse Attendant",
+    "nodes": {
+      "01": {
+        "speaker": "Eclipse Attendant",
+        "portrait_asset": "res://assets/environment/regional_life/ruined_tower/portrait.png",
+        "text": "Even the stars seem distant from this tower. I keep the orrery turning while I wait.",
+        "next": "02"
+      },
+      "02": {
+        "speaker": "Eclipse Attendant",
+        "portrait_asset": "res://assets/environment/regional_life/ruined_tower/portrait.png",
+        "text": "The upper halls are not a place for careless footsteps."
+      }
+    }
+  },
   "village_crimson_recruit": {"start": "01", "nodes": {"01": {"speaker": "Crimson Witch", "portrait_asset": "res://assets/characters/crimson_witch/portrait_512.png", "text": "Don't mistake your victory for my surrender.", "next": "02"}, "02": {"speaker": "Kael", "portrait_asset": "res://assets/characters/kael_avatar/dialogue_portrait.tres", "text": "I'm not asking you to surrender. I'm asking you to fight beside me.", "next": "03"}, "03": {"speaker": "Crimson Witch", "portrait_asset": "res://assets/characters/crimson_witch/portrait_512.png", "text": "You're either exceptionally brave or exceptionally foolish.", "next": "04"}, "04": {"speaker": "Kael", "portrait_asset": "res://assets/characters/kael_avatar/dialogue_portrait.tres", "text": "Perhaps a little of both.", "next": "05"}, "05": {"speaker": "Crimson Witch", "portrait_asset": "res://assets/characters/crimson_witch/portrait_512.png", "text": "Very well. But don't expect me to follow your every command.", "choices": [{"text": "Continue", "next": ""}]}}},
   "village_nyx_recruit": {"start": "01", "nodes": {"01": {"speaker": "Nyx", "portrait_asset": "res://assets/characters/nyx/portrait_512.png", "text": "You could have finished me. Why didn't you?", "next": "02"}, "02": {"speaker": "Kael", "portrait_asset": "res://assets/characters/kael_avatar/dialogue_portrait.tres", "text": "Because I need allies, not another enemy.", "next": "03"}, "03": {"speaker": "Nyx", "portrait_asset": "res://assets/characters/nyx/portrait_512.png", "text": "You have a strange way of making friends.", "next": "04"}, "04": {"speaker": "Kael", "portrait_asset": "res://assets/characters/kael_avatar/dialogue_portrait.tres", "text": "Will you come with me?", "next": "05"}, "05": {"speaker": "Nyx", "portrait_asset": "res://assets/characters/nyx/portrait_512.png", "text": "For now. Let's see where your path leads.", "choices": [{"text": "Continue", "next": ""}]}}},
   "gerald_lilith_help": {"start":"01","nodes":{"01":{"speaker":"Companion","portrait_asset":"res://assets/characters/companion_normal/dialogue_portrait.tres","text":"Kael. Wait. Look at him. There must be something we can do.","next":"02"},"02":{"speaker":"Kael","portrait_asset":"res://assets/characters/kael_avatar/dialogue_portrait.tres","text":"How can I help him? I cannot undo what happened.","next":"03"},"03":{"speaker":"Companion","portrait_asset":"res://assets/characters/companion_normal/dialogue_portrait.tres","text":"You do not have to undo it. Reach out to him. Trust what you feel.","next":"04"},"04":{"speaker":"Kael","portrait_asset":"res://assets/characters/kael_avatar/dialogue_portrait.tres","text":"Something... I can feel something. I do not know what it is.","next":"05"},"05":{"speaker":"Gerald","portrait_asset":"res://assets/portraits/profile/gerald_mythic.jpg","text":"Kael? What are you doing?","choices":[{"text":"Reach out","next":""}]}}},

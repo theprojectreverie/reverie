@@ -1,0 +1,297 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/regional_ambient_npc.gd" id="npc"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/npc.png" id="npc_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/prop.png" id="prop_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/extra1.png" id="extra1_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/extra2.png" id="extra2_tex"]
+
+[sub_resource type="AtlasTexture" id="npc_0"]
+
+atlas = ExtResource("npc_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="npc_1"]
+
+atlas = ExtResource("npc_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="npc_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("npc_0")}, {"duration": 1.0, "texture": SubResource("npc_1")}], "loop": true, "name": &"idle", "speed": 1.6}]
+
+[sub_resource type="AtlasTexture" id="prop_0"]
+
+atlas = ExtResource("prop_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="prop_1"]
+
+atlas = ExtResource("prop_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="prop_2"]
+
+atlas = ExtResource("prop_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="prop_3"]
+
+atlas = ExtResource("prop_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="prop_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("prop_0")}, {"duration": 1.0, "texture": SubResource("prop_1")}, {"duration": 1.0, "texture": SubResource("prop_2")}, {"duration": 1.0, "texture": SubResource("prop_3")}], "loop": true, "name": &"idle", "speed": 3.5}]
+
+[sub_resource type="CapsuleShape2D" id="feet"]
+
+radius = 8.0
+
+height = 18.0
+
+[sub_resource type="CircleShape2D" id="prop_feet"]
+
+radius = 9.0
+
+[sub_resource type="AtlasTexture" id="extra1_0"]
+
+atlas = ExtResource("extra1_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra1_1"]
+
+atlas = ExtResource("extra1_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="extra1_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra1_0")}, {"duration": 1.0, "texture": SubResource("extra1_1")}], "loop": true, "name": &"idle", "speed": 1.5}]
+
+[sub_resource type="Animation" id="extra1_idle"]
+
+resource_name = "breathe"
+
+length = 2.2
+
+loop_mode = 1
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("VisualPivot:scale")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.1, 2.2), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.012, 1.025), Vector2(1, 1)]}
+
+[sub_resource type="AnimationLibrary" id="extra1_library"]
+
+_data = {&"breathe": SubResource("extra1_idle")}
+
+[sub_resource type="AtlasTexture" id="extra2_0"]
+
+atlas = ExtResource("extra2_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="extra2_frames"]
+
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra2_0")}], "loop": true, "name": &"idle", "speed": 1.5}]
+
+[sub_resource type="Animation" id="extra2_idle"]
+
+resource_name = "breathe"
+
+length = 2.6
+
+loop_mode = 1
+
+tracks/0/type = "value"
+
+tracks/0/path = NodePath("VisualPivot:scale")
+
+tracks/0/keys = {"times": PackedFloat32Array(0, 1.3, 2.6), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.012, 1.025), Vector2(1, 1)]}
+
+[sub_resource type="AnimationLibrary" id="extra2_library"]
+
+_data = {&"breathe": SubResource("extra2_idle")}
+
+[node name="RegionalLife" type="Node2D"]
+
+y_sort_enabled = true
+
+texture_filter = 1
+
+[node name="Resident" type="Node2D" parent="."]
+
+position = Vector2(-80, 825)
+
+script = ExtResource("npc")
+
+display_name = "Bookseller"
+
+dialogue_id = "ambient_royal_gate"
+
+[node name="Art" type="AnimatedSprite2D" parent="Resident"]
+
+scale = Vector2(0.46, 0.46)
+
+position = Vector2(0, -25.76)
+
+sprite_frames = SubResource("npc_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="FootBody" type="StaticBody2D" parent="Resident"]
+
+collision_layer = 4
+
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Resident/FootBody"]
+
+position = Vector2(0,-4)
+
+shape = SubResource("feet")
+
+[node name="AnimatedProp" type="Node2D" parent="."]
+
+position = Vector2(-160, 790)
+
+[node name="Art" type="AnimatedSprite2D" parent="AnimatedProp"]
+
+scale = Vector2(0.46, 0.46)
+
+position = Vector2(0, -25.76)
+
+sprite_frames = SubResource("prop_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="FootBody" type="StaticBody2D" parent="AnimatedProp"]
+
+collision_layer = 4
+
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AnimatedProp/FootBody"]
+
+position = Vector2(0,-4)
+
+shape = SubResource("prop_feet")
+
+[node name="Resident2" type="Node2D" parent="."]
+
+position = Vector2(-270, 720)
+
+script = ExtResource("npc")
+
+display_name = "Merchant"
+
+dialogue_id = "ambient_royal_gate_extra1"
+
+[node name="VisualPivot" type="Node2D" parent="Resident2"]
+
+[node name="Art" type="AnimatedSprite2D" parent="Resident2/VisualPivot"]
+
+scale = Vector2(0.46, 0.46)
+
+position = Vector2(0, -25.76)
+
+sprite_frames = SubResource("extra1_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Resident2"]
+
+libraries = {&"": SubResource("extra1_library")}
+
+autoplay = "breathe"
+
+[node name="FootBody" type="StaticBody2D" parent="Resident2"]
+
+collision_layer = 4
+
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Resident2/FootBody"]
+
+position = Vector2(0,-4)
+
+shape = SubResource("feet")
+
+[node name="Resident3" type="Node2D" parent="."]
+
+position = Vector2(-90, 630)
+
+script = ExtResource("npc")
+
+display_name = "City Watchman"
+
+dialogue_id = "ambient_royal_gate_extra2"
+
+[node name="VisualPivot" type="Node2D" parent="Resident3"]
+
+[node name="Art" type="AnimatedSprite2D" parent="Resident3/VisualPivot"]
+
+scale = Vector2(0.46, 0.46)
+
+position = Vector2(0, -25.76)
+
+sprite_frames = SubResource("extra2_frames")
+
+animation = &"idle"
+
+autoplay = "idle"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Resident3"]
+
+libraries = {&"": SubResource("extra2_library")}
+
+autoplay = "breathe"
+
+[node name="FootBody" type="StaticBody2D" parent="Resident3"]
+
+collision_layer = 4
+
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Resident3/FootBody"]
+
+position = Vector2(0,-4)
+
+shape = SubResource("feet")

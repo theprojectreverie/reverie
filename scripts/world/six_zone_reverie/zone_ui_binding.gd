@@ -45,9 +45,8 @@ func _player() -> CharacterBody2D:
 
 func _dialogue_busy() -> bool:
     var dialogue := zone.get_node_or_null("NPCDialogueLayer/Dialogue") as Control
-    if dialogue == null:
-        dialogue = zone.get_node_or_null("UI/Dialogue") as Control
-    return dialogue != null and dialogue.visible
+    var regular := zone.get_node_or_null("UI/Dialogue") as Control
+    return (dialogue != null and dialogue.visible) or (regular != null and regular.visible)
 
 func _open_pause() -> void:
     if _travel_or_combat_busy():

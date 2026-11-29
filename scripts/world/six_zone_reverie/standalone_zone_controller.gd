@@ -95,6 +95,18 @@ func _ready() -> void:
         sync.bind_standalone(self, player, coop_region)
         player.set_network_recovery_paused(true)
         MultiplayerGateway.connect_to_lobby(MultiplayerGateway.standalone_expedition_id)
+    # Regional sets contain authored scene nodes, collision and SpriteFrames.
+    var life_scene: PackedScene = {
+        "StandaloneVillage": preload("res://scenes/world/regional_life/village.tscn"),
+        "StandaloneZone01": preload("res://scenes/world/regional_life/royal_gardens.tscn"),
+        "StandaloneZone02": preload("res://scenes/world/regional_life/royal_gate.tscn"),
+        "StandaloneZone04": preload("res://scenes/world/regional_life/elderwood_grove.tscn"),
+        "StandaloneZone05": preload("res://scenes/world/regional_life/forsaken_ruins.tscn"),
+        "StandaloneZone06": preload("res://scenes/world/regional_life/ruined_tower.tscn"),
+    }.get(str(name))
+    if life_scene != null and not has_node("RegionalLife"):
+        y_sort_enabled = true
+        add_child(life_scene.instantiate())
     var fairy_scene: PackedScene = load("res://scenes/characters/components/fairy_companion.tscn")
     if fairy_scene != null and bool(GameState.quest_domain.flags.get("tutorial_complete", false)):
         player.add_child(fairy_scene.instantiate())

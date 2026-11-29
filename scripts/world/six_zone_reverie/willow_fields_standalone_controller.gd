@@ -42,6 +42,7 @@ func _ready() -> void:
     player.position = CHECKPOINT.restore(self, spawn_at, arrival)
     add_child(player)
     checkpoint_player = player
+    add_child(preload("res://scenes/world/regional_life/willow_fields.tscn").instantiate())
     if bool(GameState.quest_domain.flags.get("tutorial_complete", false)):
         player.add_child(preload("res://scenes/characters/components/fairy_companion.tscn").instantiate())
         if MultiplayerGateway.standalone_expedition_id.is_empty():
