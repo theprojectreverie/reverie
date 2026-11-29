@@ -1,5 +1,148 @@
 {
-  "ambient_village_extra1": {
+  "act2_circus_lore_playbill": {
+    "start": "01",
+    "caption": "Weathered Playbill",
+    "nodes": {
+      "01": {
+        "speaker": "Weathered Playbill",
+        "text": "Tonight only: the final performance. The date has been crossed out so many times that the paper has torn."
+      }
+    }
+  },
+  "act2_circus_lore_ledger": {
+    "start": "01",
+    "caption": "Ticket Ledger",
+    "nodes": {
+      "01": {
+        "speaker": "Ticket Ledger",
+        "text": "Every seat is marked occupied. No name appears in the ledger, only rows of tiny ink circles."
+      }
+    }
+  },
+  "act2_circus_lore_mirror": {
+    "start": "01",
+    "caption": "Cracked Mirror",
+    "nodes": {
+      "01": {
+        "speaker": "Cracked Mirror",
+        "text": "The reflection of the carnival is bright and crowded. When you turn around, the courtyard is empty."
+      }
+    }
+  },
+  "act2_circus_game_timing": {
+    "start": "01",
+    "caption": "Clockwork Bell",
+    "nodes": {
+      "01": {
+        "speaker": "Clockwork Bell",
+        "text": "A carnival challenge awaits."
+      }
+    }
+  },
+  "act2_circus_game_memory": {
+    "start": "01",
+    "caption": "Mirror Memory",
+    "nodes": {
+      "01": {
+        "speaker": "Mirror Memory",
+        "text": "A carnival challenge awaits."
+      }
+    }
+  },
+  "act2_circus_ringmaster": {
+    "start": "01",
+    "caption": "The Ringmaster",
+    "nodes": {
+      "01": {
+        "speaker": "The Ringmaster",
+        "text": "The show has no final curtain. Enjoy the grounds, traveler, but mind the things that applaud from the dark.",
+        "portrait_asset": "res://assets/environment/act2_circus/ringmaster.png"
+      }
+    }
+  },
+  "act2_circus_fortuneseer": {
+    "start": "01",
+    "caption": "The Fortune Seer",
+    "nodes": {
+      "01": {
+        "speaker": "The Fortune Seer",
+        "text": "Your reflection arrived before you did. Take care near the mirrors; they remember faces.",
+        "portrait_asset": "res://assets/environment/act2_circus/seer.png"
+      }
+    }
+  },
+  "act2_circus_puppetkeeper": {
+    "start": "01",
+    "caption": "The Puppet Keeper",
+    "nodes": {
+      "01": {
+        "speaker": "The Puppet Keeper",
+        "text": "I keep the strings untangled. Some of the puppets have started moving without them.",
+        "portrait_asset": "res://assets/environment/act2_circus/puppet_keeper.png"
+      }
+    }
+  },
+  "act2_circus_inspectcoaster": {
+    "start": "01",
+    "caption": "Roller Coaster",
+    "nodes": {
+      "01": {
+        "speaker": "Roller Coaster",
+        "text": "The empty carriage circles the track without a driver. The ride is not safe to board."
+      }
+    }
+  },
+  "act2_circus_inspectcarousel": {
+    "start": "01",
+    "caption": "Carousel",
+    "nodes": {
+      "01": {
+        "speaker": "Carousel",
+        "text": "The ivory horses circle to a melody that has long since faded."
+      }
+    }
+  },
+  "act2_circus_inspectwheel": {
+    "start": "01",
+    "caption": "Ferris Wheel",
+    "nodes": {
+      "01": {
+        "speaker": "Ferris Wheel",
+        "text": "Lanterns turn slowly above the grounds. The wheel is running, but no attendant is waiting."
+      }
+    }
+  },
+  "act2_circus_inspectbigtop": {
+    "start": "01",
+    "caption": "Big Top",
+    "nodes": {
+      "01": {
+        "speaker": "Big Top",
+        "text": "Beyond the red curtains, the stage is dark. A distant applause echoes inside."
+      }
+    }
+  },
+  "act2_circus_inspectcompass": {
+    "start": "01",
+    "caption": "Compass Plaza",
+    "nodes": {
+      "01": {
+        "speaker": "Compass Plaza",
+        "text": "The eight-pointed star marks the heart of the carnival. Its brass lines are still warm."
+      }
+    }
+  },
+  "act2_circus_inspectcage": {
+    "start": "01",
+    "caption": "Butterfly Cage",
+    "nodes": {
+      "01": {
+        "speaker": "Butterfly Cage",
+        "text": "A violet butterfly glows behind the iron bars, scattering tiny sparks."
+      }
+    }
+  },
+"ambient_village_extra1": {
     "start": "01",
     "caption": "Seamstress",
     "nodes": {

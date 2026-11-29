@@ -1,0 +1,42 @@
+[gd_resource type="TileSet" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/environment/act2_circus/cobble_burgundy.png" id="cobble_burgundy"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/act2_circus/cobble_cracked.png" id="cobble_cracked"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/act2_circus/cobble_charcoal.png" id="cobble_charcoal"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/act2_circus/cobble_brass.png" id="cobble_brass"]
+
+[sub_resource type="TileSetAtlasSource" id="cobble_burgundyAtlas"]
+texture = ExtResource("cobble_burgundy")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="cobble_crackedAtlas"]
+texture = ExtResource("cobble_cracked")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="cobble_charcoalAtlas"]
+texture = ExtResource("cobble_charcoal")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="cobble_brassAtlas"]
+texture = ExtResource("cobble_brass")
+texture_region_size = Vector2i(64, 32)
+0:0/0 = 0
+
+[resource]
+tile_shape = 1
+tile_layout = 5
+tile_size = Vector2i(64, 32)
+
+sources/0 = SubResource("cobble_burgundyAtlas")
+
+sources/1 = SubResource("cobble_crackedAtlas")
+
+sources/2 = SubResource("cobble_charcoalAtlas")
+
+sources/3 = SubResource("cobble_brassAtlas")
