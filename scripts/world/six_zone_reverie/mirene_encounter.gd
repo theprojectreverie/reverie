@@ -8,6 +8,7 @@ var _local_battle := false
 
 func _ready() -> void:
 	super._ready()
+	visibility_changed.connect(_sync_footprint)
 	prompt = "Challenge Mirène"
 	interaction_radius = 60.0
 	add_to_group("world_action_targets")
@@ -19,6 +20,11 @@ func _ready() -> void:
 		defeated = bool(GameState.quest_domain.flags.get("mirene_local_defeated", false))
 		visible = not defeated
 		EventBus.battle_finished.connect(_on_local_battle_finished)
+
+	_sync_footprint()
+
+func _sync_footprint() -> void:
+	$FootBody/CollisionShape2D.set_deferred("disabled", not is_visible_in_tree())
 
 func _local_mode() -> bool:
 	return permits_local_story(AuthGateway.is_authenticated(), preload("res://scripts/online/connection_profile.gd").is_public_alpha(), not MultiplayerGateway.standalone_expedition_id.is_empty(), OS.get_environment("REVERIE_STORY_WORLD_PILOT") == "1" and OS.get_environment("REVERIE_GARDENS_STORY_PILOT") == "1")

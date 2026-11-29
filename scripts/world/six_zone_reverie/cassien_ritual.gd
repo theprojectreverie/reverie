@@ -71,6 +71,7 @@ func refresh_shared_objective() -> void:
 	if coop_defeated:
 		global_position = zone.get_node("CassienTombPosition").global_position
 	cassien_visual.show()
+	$CassienFootprint/CollisionPolygon2D.set_deferred("disabled", false)
 	enabled = not engaged and not owns_dialogue and (not coop_defeated or ritual_ready)
 	prompt = "Begin resurrection" if coop_defeated else "Speak to Cassien"
 	label.text = prompt
@@ -89,6 +90,7 @@ func _refresh(_id: String = "") -> void:
 	label.text = prompt
 	label.visible = enabled
 	cassien_visual.visible = MultiplayerGateway.standalone_expedition_id.is_empty()
+	$CassienFootprint/CollisionPolygon2D.set_deferred("disabled", not cassien_visual.visible)
 func interact() -> void:
 	if not can_interact() or owns_dialogue or engaged or memory_running or ritual_departing or dialogue.visible:
 		return
