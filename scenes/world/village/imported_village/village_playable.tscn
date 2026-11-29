@@ -20,6 +20,10 @@
 [sub_resource type="RectangleShape2D" id="ExitShape"]
 size = Vector2(160, 128)
 
+[sub_resource type="CapsuleShape2D" id="VillageRivalFeet"]
+radius = 11.0
+height = 24.0
+
 [node name="StandaloneVillage" type="Node2D"]
 texture_filter = 1
 script = ExtResource("2_controller")
@@ -110,6 +114,14 @@ requires_quest = ""
 recruit_id = "crimson_witch_legendary"
 label_text = "Crimson Witch"
 
+[node name="FootBody" type="StaticBody2D" parent="VillageMap/CrimsonEncounter"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageMap/CrimsonEncounter/FootBody"]
+position = Vector2(0, -10)
+shape = SubResource("VillageRivalFeet")
+
 [node name="Art" type="AnimatedSprite2D" parent="VillageMap/CrimsonEncounter"]
 scale = Vector2(0.38, 0.38)
 offset = Vector2(0, -60)
@@ -138,6 +150,14 @@ quest_id = "village_nyx_duel"
 requires_quest = "village_crimson_duel"
 recruit_id = "nyx"
 label_text = "Nyx Vaelora"
+
+[node name="FootBody" type="StaticBody2D" parent="VillageMap/NyxEncounter"]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VillageMap/NyxEncounter/FootBody"]
+position = Vector2(0, -10)
+shape = SubResource("VillageRivalFeet")
 
 [node name="Art" type="AnimatedSprite2D" parent="VillageMap/NyxEncounter"]
 scale = Vector2(0.38, 0.38)

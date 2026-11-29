@@ -44,8 +44,20 @@ tracks/5/keys = {"times": PackedFloat32Array(0,0.65,1.05,1.55), "transitions": P
 [sub_resource type="AnimationLibrary" id="transform_library"]
 _data = {&"transform": SubResource("transform")}
 
+[sub_resource type="CapsuleShape2D" id="NPCFeet"]
+radius = 11.0
+height = 24.0
+
 [node name="CompanionNPC" type="Node2D"]
 script = ExtResource("logic")
+[node name="FootBody" type="StaticBody2D" parent="."]
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FootBody"]
+position = Vector2(0, -10)
+shape = SubResource("NPCFeet")
+
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 texture_filter = 1
 position = Vector2(0, -36)

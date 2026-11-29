@@ -104,6 +104,10 @@ func _rebuild_list() -> void:
 		_show_expedition(CHAPTER_NAV.resolve(zone))
 		return
 	var quest_ids: Array = CHAPTER_NAV.JOURNAL_IDS.duplicate() if zone != null else ContentDB.quests.keys()
+	quest_ids = quest_ids.filter(func(id):
+		var state := CHAPTER_NAV.journal_state(zone,str(id)) if zone != null else GameState.quest_domain.quest_state(str(id))
+		return state in ["active","complete"] and str(id) not in ["village_clear_approach","village_clear_ruins"]
+	)
 	if zone != null:
 		_list.add_child(UIFactory.label("CHAPTER I — MAIN STORY",13,UITheme.GOLD))
 		var guidance := CHAPTER_NAV.resolve(zone)
@@ -140,7 +144,7 @@ func _rebuild_list() -> void:
 		return rank_a < rank_b
 	)
 	if quest_ids.is_empty():
-		_list.add_child(UIFactory.label("No quests configured.", 13, UITheme.TEXT_DIM))
+		_list.add_child(UIFactory.wrapped("No quests accepted yet. Speak to a quest giver to begin.", 13, UITheme.TEXT_DIM))
 		_show_detail("")
 		return
 	if _selected_quest.is_empty() or not quest_ids.has(_selected_quest):

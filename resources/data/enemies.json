@@ -13,7 +13,8 @@
     },
     "skills": [
       "spar_crystal_bolt",
-      "spar_crystal_veil"
+      "spar_crystal_veil",
+      "spar_crystal_bind"
     ],
     "ultimate": "spar_crystal_bloom",
     "palette": {

@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/components/tutorial_touch_controls.tscn" id="tutorial_touch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
-size = Vector2(110, 56)
+size = Vector2(86, 34)
 
 [node name="KaelDiamondBedroom" type="Node2D" unique_id=971949132]
 
@@ -87,7 +87,7 @@ collision_mask = 2
 script = ExtResource("exit_script")
 
 [node name="ExitTrigger/CollisionShape2D" type="CollisionShape2D" parent="ExitTrigger" unique_id=316002663]
-position = Vector2(-5, -40)
+position = Vector2(-5, 131)
 shape = SubResource("RectangleShape2D_exit")
 
 [node name="Kael" parent="." unique_id=498745428 instance=ExtResource("player_scene")]

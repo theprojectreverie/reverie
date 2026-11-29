@@ -43,6 +43,9 @@ static func choose(engine: CombatEngine, actor_index: int) -> Dictionary:
 			if chosen in actor.skills and not actor.is_skill_on_cooldown(chosen):
 				return {"skill_id": chosen, "targets": [lowest_enemy.combat_index], "score": 1000.0}
 
+	if actor.def_id == "fairy_spar" and engine.round_number == 2 and "spar_crystal_bind" in actor.skills and not actor.is_skill_on_cooldown("spar_crystal_bind") and lowest_enemy != null:
+		return {"skill_id":"spar_crystal_bind","targets":[lowest_enemy.combat_index],"score":1000.0}
+
 	var candidates: Array = actor.skills.duplicate()
 	if actor.ultimate_ready() and not actor.ultimate.is_empty():
 		candidates.append(actor.ultimate)

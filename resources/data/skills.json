@@ -1025,6 +1025,7 @@
   "spar_crystal_veil": {
     "name": "Crystal Veil", "description": "A protective crystal veil absorbs incoming damage.", "element": "dark", "kind": "shield", "power": 7, "target": "self", "energy_gain": 12, "scaling_stat": "atk", "animation_key": "cast", "vfx_key": "light_buff", "cooldown_turns": 3, "ai_tags": ["support"]
   },
+  "spar_crystal_bind": {"name": "Crystal Bind", "description": "A gentle crystal snare briefly slows the opponent.", "element": "dark", "kind": "damage", "power": 18, "target": "single_enemy", "statuses": [{"id": "spd_down", "chance": 1, "turns": 1, "potency": 0.12}], "energy_gain": 16, "scaling_stat": "atk", "animation_key": "cast", "vfx_key": "dark_damage", "cooldown_turns": 3, "ai_tags": ["damage", "status"]},
   "spar_crystal_bloom": {
     "name": "Crystal Bloom", "description": "A controlled burst of crystal magic.", "element": "dark", "kind": "damage", "power": 35, "target": "single_enemy", "ultimate": true, "energy_gain": 0, "scaling_stat": "atk", "animation_key": "cast", "vfx_key": "dark_damage", "cooldown_turns": 0, "ai_tags": ["damage", "ultimate"]
   },

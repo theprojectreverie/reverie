@@ -15,7 +15,7 @@ const DIALOGUES := {
   [COMPANION, "In a way. Souls leave echoes behind. With Moon Stones, a summoner can call those echoes into a form that can fight beside them."],
   [COMPANION, "Each summon begins with a tarot card. Watch its symbol and the light around it. They hint at the soul and its rarity."],
   ["Kael", "Then how do I begin?"],
-  [COMPANION, "Close your eyes. Reach for the echo within yourself, then channel your magic. I will guide you through this first ritual. It is my gift, so it costs you nothing."]
+  [COMPANION, "Press the highlighted Summon button below to call your first echo. I will guide you through this ritual. It is my gift, so it costs you nothing."]
  ],
  "summon_lesson_complete": [
   ["Kael", "That was... me. Yet the power felt different."],
@@ -105,12 +105,21 @@ func _show_line() -> void:
  line.text = _touch_instruction(str(entry[1]))
  speaker.add_theme_color_override("font_color", Color("#b5dcff") if speaker.text == "Kael" else Color("#ffc1e0"))
  next_button.text = "Continue"
+ next_button.remove_theme_color_override("font_color")
+ next_button.remove_theme_stylebox_override("normal")
+ next_button.remove_theme_stylebox_override("hover")
+ next_button.remove_theme_stylebox_override("pressed")
  if dialogue_index == lines.size()-1:
   match dialogue_stage:
    "arrival": next_button.text = "Approach the tent"
    "practice": next_button.text = "Begin training"
    "challenge", "retry": next_button.text = "Accept challenge"
-   "summon": next_button.text = "Perform free summon"
+   "summon":
+    next_button.text = "Summon (Free)"
+    next_button.add_theme_color_override("font_color", Color("#fff4d2"))
+    next_button.add_theme_stylebox_override("normal", UITheme.style(Color("#553418"), Color("#f2c674"), 8, 3, 10))
+    next_button.add_theme_stylebox_override("hover", UITheme.style(Color("#76502a"), Color("#ffe5a6"), 8, 3, 10))
+    next_button.add_theme_stylebox_override("pressed", UITheme.style(Color("#392619"), Color("#efbc69"), 8, 3, 10))
    "summon_lesson_complete": next_button.text = "Continue journey"
    "farewell": next_button.text = "Watch her magic"
    "travel": next_button.text = "Travel to the village"
@@ -194,6 +203,7 @@ func _finish_training() -> void:
  await $CompanionNPC.walk_for_farewell(player.global_position)
  $CompanionNPC/Transformation.play("transform")
  await $CompanionNPC/Transformation.animation_finished
+ $CompanionNPC/FootBody/CollisionShape2D.set_deferred("disabled", true)
  $CompanionNPC/AnimatedSprite2D.hide()
  $CompanionNPC/AnimatedSprite2D.stop()
  transformed = true

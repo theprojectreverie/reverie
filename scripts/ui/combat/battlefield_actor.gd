@@ -302,7 +302,7 @@ func _sync_kael_boss_art() -> void:
 	# smaller than idle; the larger-headed travel drawings need a modest reduction.
 	var correction := 1.0
 	match kael_boss_art.animation:
-		&"attack": correction = 1.12
+		&"attack": correction = 1.19
 		&"approach", &"retreat": correction = 0.96
 	kael_boss_art.scale = Vector2.ONE * visual.visual_scale * (108.0 / 110.0) * correction
 	# Keep the original lift during approach/withdrawal and the blade pivot at contact.

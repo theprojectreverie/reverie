@@ -89,21 +89,21 @@ func _animate_nodes() -> void:
 		return
 	var proximity := 1.0 - clampf(_distance / 420.0, 0.0, 1.0)
 	var pulse := 0.5 + 0.5 * sin(_time * (2.2 + proximity * 2.5))
-	var strength := 0.18 + proximity * 0.72
-	var color := Color("#7fe3e0").lerp(Color("#e4fff0"), proximity * 0.72)
-	var ring_radius := 18.0 + pulse * 5.0 + proximity * 9.0
+	var strength := 0.62 + proximity * 0.34
+	var color := Color("#d5a85d").lerp(Color("#fff2c3"), proximity * 0.72)
+	var ring_radius := 18.0 + pulse * 2.0 + proximity * 4.0
 
 	_ground_halo.color = Color(color.r, color.g, color.b, strength * 0.07)
 	_outer_ring.default_color = Color(color.r, color.g, color.b, strength * 0.72)
 	_outer_ring.width = 2.0 + proximity
-	_outer_ring.scale = Vector2.ONE * (ring_radius / 18.0)
+	_outer_ring.scale = Vector2(1.0, 0.52) * (ring_radius / 18.0)
 	_secondary_ring.default_color = Color(color.r, color.g, color.b, strength * 0.28)
-	_secondary_ring.scale = Vector2.ONE * ((ring_radius + 7.0 + pulse * 2.0) / 26.0)
+	_secondary_ring.scale = Vector2(1.0, 0.52) * ((ring_radius + 7.0 + pulse * 2.0) / 26.0)
 
 	_beacon_glow.default_color = Color(color.r, color.g, color.b, strength * 0.20)
-	_beacon_glow.width = 8.0 + proximity * 5.0
+	_beacon_glow.width = 4.0 + proximity * 2.0
 	_beacon_core.default_color = Color(color.r, color.g, color.b, strength * 0.72)
-	_target_glyph.position.y = -108.0 - pulse * 5.0
+	_target_glyph.position.y = -49.0 - pulse * 3.0
 	_target_glyph.color = Color(color.r, color.g, color.b, strength)
 	_target_glyph.scale = Vector2.ONE * (1.0 + proximity * 0.30)
 	_target_core.position.y = _target_glyph.position.y

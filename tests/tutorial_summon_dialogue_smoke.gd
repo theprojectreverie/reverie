@@ -18,7 +18,9 @@ func run() -> void:
  assert(training.speaker.text == "Astra")
  for i in range(training.DIALOGUES["summon"].size() - 1):
   training.next_button.pressed.emit()
- assert(training.next_button.text == "Perform free summon")
+ assert(training.next_button.text == "Summon (Free)")
+ assert("highlighted Summon" in training.line.text)
+ assert(training.next_button.has_theme_stylebox_override("normal"))
  var before = gs.inventory_domain.currency("crystals")
  training.next_button.pressed.emit()
  assert(training.dialogue_stage == "summon" and not training._tutorial_summon_busy)

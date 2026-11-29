@@ -134,6 +134,9 @@ func _play_boss_combo(attacker: BattlefieldActor, target: BattlefieldActor, skil
 	attacker.cancel_attack_motion()
 	var target_ref: WeakRef = weakref(target) if is_instance_valid(target) else null
 	attacker.play_kael_boss_clip(&"approach")
+	if ultimate or skill_id == "blazing_charge":
+		_spawn_kael_ground_seal(attacker, attacker.home_position, Color("#ff563f"), Color("#ffc16a"))
+		battlefield.cinematic_impact.emit(0.28, 0.20)
 	var motion := attacker.create_tween()
 	attacker.track_attack_motion(motion)
 	motion.tween_method(_place_boss_combo.bind(attacker, target_ref), 0.0, 1.0, BOSS_APPROACH_TIME)
@@ -160,6 +163,9 @@ func _play_boss_combo(attacker: BattlefieldActor, target: BattlefieldActor, skil
 		var gold := Color("#ffc16a")
 		var pale := Color("#fff0d0")
 		if ultimate or skill_id == "blazing_charge":
+			var direction := (current_target.home_position - attacker.position).normalized()
+			_spawn_kael_cross_slash(attacker, impact, direction.rotated(-0.5), fire, 1.25)
+			_spawn_kael_cross_slash(attacker, impact + Vector2(0,-12), direction.rotated(0.5), pale, 1.4)
 			_spawn_kael_ultimate_burst(attacker, impact, fire, gold, pale)
 			battlefield.cinematic_impact.emit(1.0, 0.48)
 

@@ -75,6 +75,9 @@ func _refresh() -> void:
 		remove_from_group("world_minimap_monsters")
 
 func _update_prompt(online: Node) -> void:
+	var feet := get_node_or_null("FootBody/CollisionShape2D") as CollisionShape2D
+	if feet != null:
+		feet.set_deferred("disabled", not visible)
 	if _battle_ready:
 		prompt = "Challenge " + label_text
 	elif online != null and not online.has_fresh_status():

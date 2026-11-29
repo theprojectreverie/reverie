@@ -58,7 +58,7 @@ func _ready() -> void:
 	add_to_group("player")
 	input_enabled = true
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 5
 	var shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	presentation_component = get_node_or_null("PresentationComponent") as PlayerPresentationComponent
 	var camera_rig := get_node_or_null("Camera2D") as PlayerCameraRig

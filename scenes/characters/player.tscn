@@ -18,7 +18,7 @@
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
-collision_mask = 1
+collision_mask = 5
 script = ExtResource("1_player")
 
 [node name="CollisionShape2D" parent="." instance=ExtResource("3_collision")]
