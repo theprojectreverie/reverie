@@ -206,6 +206,24 @@ func process_events(events: Array) -> void:
 					AudioDirector.play_variant("healing")
 				screen._log("[color=#8fe3a0]%s recovers %d HP.[/color]" % [str(event.get("target_name", "Unit")), heal_amount])
 				screen._float_text(heal_actor, "+%d" % heal_amount, UITheme.GREEN, heal_delay)
+			"rosethorn_blessing":
+				await screen._wait_for_cinematic_impact()
+				if not is_instance_valid(screen) or not screen.is_inside_tree() or screen._resolved: return
+				var protected_actor := screen._actor_for_uid(str(event.get("target_uid", "")))
+				if is_instance_valid(protected_actor):
+					var fairy := protected_actor.get_node_or_null("RosethornFairy")
+					if fairy != null:
+						var sprite := fairy.get_node("Fairy") as AnimatedSprite2D
+						var animation := fairy.get_node("AnimationPlayer") as AnimationPlayer
+						var speed := maxf(1.0, screen._speed)
+						sprite.speed_scale = speed
+						sprite.play("bless")
+						animation.speed_scale = speed
+						animation.play("bless")
+						screen._log("[color=#f3a6d9]Fairy uses Rosethorn Blessing.[/color]")
+						await get_tree().create_timer(0.9 / speed).timeout
+						if not is_instance_valid(screen) or not screen.is_inside_tree() or screen._resolved: return
+						if is_instance_valid(sprite): sprite.play("idle")
 			"shield":
 				screen._log("[color=#7fe3e0]%s gains a %d shield.[/color]" % [str(event.get("target_name", "Unit")), int(event.get("amount", 0))])
 			"status":

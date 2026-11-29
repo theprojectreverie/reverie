@@ -28,6 +28,8 @@ var log: Array = []
 var rng := RandomNumberGenerator.new()
 
 var _dawnkeeper_used: Dictionary = {}
+var _rosethorn_enabled := false
+var _rosethorn_used := false
 const BOND_PAIRS := {"beyond_death": ["gerald_mythic", "lilith_mythic"], "eternal_eclipse": ["cassien_mythic", "ravienna_mythic"]}
 const BOND_NAMES := {"beyond_death": "Beyond Death", "eternal_eclipse": "Eternal Eclipse"}
 var bond_gauges: Dictionary = {}
@@ -104,7 +106,7 @@ func execute_bond(actor: Combatant, id: String) -> Array:
 			var healed: float = member.heal(dealt * 0.125)
 			events.append({"type":"heal","target_uid":member.uid,"target_name":member.display_name,"amount":roundi(healed)})
 	if _check_finish(): return events + _finish_events()
-	return events + advance_turn()
+	return events + _rosethorn_after_turn(actor) + advance_turn()
 
 var skill_resolver := CombatSkillResolver.new()
 
@@ -125,7 +127,7 @@ func _check_boss_phases(unit: Combatant) -> Array:
 	return skill_resolver.check_boss_phases(unit)
 
 
-func setup(player_units: Array, enemy_units: Array, battle_seed: int = 12345) -> void:
+func setup(player_units: Array, enemy_units: Array, battle_seed: int = 12345, rosethorn_enabled: bool = false) -> void:
 	combatants.clear()
 	for unit in player_units:
 		unit.team = PLAYER_TEAM
@@ -146,6 +148,8 @@ func setup(player_units: Array, enemy_units: Array, battle_seed: int = 12345) ->
 	round_number = 1
 	log.clear()
 	_dawnkeeper_used.clear()
+	_rosethorn_enabled = rosethorn_enabled
+	_rosethorn_used = false
 	bond_gauges.clear()
 	bond_uses.clear()
 	_apply_battle_start_passives()
@@ -266,6 +270,7 @@ func execute(actor_index: int, skill_id: String, target_indices: Array = []) -> 
 	_charge_bond(actor)
 	if _check_finish():
 		return events + _finish_events()
+	events.append_array(_rosethorn_after_turn(actor))
 	events.append_array(advance_turn())
 	return events
 
@@ -283,6 +288,7 @@ func defend(actor_index: int) -> Array:
 		"actor_uid": actor.uid,
 		"actor_name": actor.display_name,
 	}]
+	events.append_array(_rosethorn_after_turn(actor))
 	events.append_array(advance_turn())
 	return events
 
@@ -299,8 +305,26 @@ func end_turn(actor_index: int) -> Array:
 		"actor_uid": actor.uid,
 		"actor_name": actor.display_name,
 	}]
+	events.append_array(_rosethorn_after_turn(actor))
 	events.append_array(advance_turn())
 	return events
+
+
+static func rosethorn_eligible(group_id: String) -> bool:
+	if group_id == "tutorial_fairy_spar":
+		return false
+	var group := ContentDB.get_enemy_group(group_id)
+	return bool(group.get("boss", false)) or group_id in ["village_crimson_encounter", "village_nyx_encounter"]
+
+
+func _rosethorn_after_turn(actor: Combatant) -> Array:
+	if not _rosethorn_enabled or _rosethorn_used or finished or actor.team != PLAYER_TEAM or not actor.is_alive() or not actor.def_id.begins_with("kael"):
+		return []
+	_rosethorn_used = true
+	var amount := maxf(1.0, roundf(actor.max_hp * 0.20))
+	actor.shield += amount
+	_append_log("Fairy uses Rosethorn Blessing.")
+	return [{"type":"rosethorn_blessing","target_uid":actor.uid,"target_name":actor.display_name,"skill_name":"Rosethorn Blessing"},{"type":"shield","target_uid":actor.uid,"target_name":actor.display_name,"amount":roundi(amount)}]
 
 
 func resolve_targets(actor: Combatant, skill: SkillDef, chosen: Array) -> Array:

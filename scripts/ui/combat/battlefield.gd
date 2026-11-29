@@ -85,6 +85,10 @@ func _build_environment() -> void:
 func setup(party: Array, enemies: Array) -> void:
 	if _layout_component != null:
 		_layout_component.setup(party, enemies)
+		if CombatEngine.rosethorn_eligible(arena_id):
+			for actor in actors():
+				if actor.is_player and actor.unit.def_id.begins_with("kael"):
+					actor.add_child(preload("res://scenes/ui/combat/components/rosethorn_blessing.tscn").instantiate())
 
 func _add_actor(unit: Combatant, is_player: bool) -> void:
 	if _layout_component != null:

@@ -111,7 +111,7 @@ func start_battle() -> void:
 
 
 	screen.engine = CombatEngine.new()
-	screen.engine.setup(player_units, enemy_units, randi())
+	screen.engine.setup(player_units, enemy_units, randi(), CombatEngine.rosethorn_eligible(screen.group_id))
 	for unit in enemy_units:
 		if unit.is_boss:
 			screen._title_label.text = "Boss encounter"

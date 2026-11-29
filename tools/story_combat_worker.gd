@@ -108,7 +108,7 @@ func _simulate(data: Variant) -> void:
 		_finish({"ok":false,"reason":"invalid_enemy_group"})
 		return
 	var engine := CombatEngine.new()
-	engine.setup(units,enemies,int(data.get("seed",0)))
+	engine.setup(units,enemies,int(data.get("seed",0)),CombatEngine.rosethorn_eligible(group))
 	var events := engine.start()
 	var last_events: Array = events.duplicate(true)
 	var consumed := 0
