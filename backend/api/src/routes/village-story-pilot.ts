@@ -2,12 +2,13 @@ import type {FastifyPluginAsync} from "fastify";
 import {z} from "zod";
 import {actionSchema,startStoryBattle,actStoryBattle,resumeStoryBattle,abandonStoryBattle,storyTransactionAdmission} from "../world/story-combat-service.js";
 import {verifiedStoryVictories,TUTORIAL_GROUP} from "../world/story-progression-proof.js";
-import {villageGroups,villageProgress,villageAdmission,villageOrderAdmission,publicVillageEnabled} from "../world/village-progression.js";
+import {villageGroups,villageProgress,villageAdmission,villageOrderAdmission,publicVillageEnabled,villageRecruit} from "../world/village-progression.js";
 type Outcome={ok:true;[key:string]:unknown}|{ok:false;reason:string};
 type Claims={sub?:string;playerId?:string;tokenVersion?:number};
 const group=z.string().refine(g=>villageGroups.includes(g));
 const schema=z.discriminatedUnion("operation",[
  z.object({operation:z.literal("status")}).strict(),
+ z.object({operation:z.literal("recruit"),groupId:group}).strict(),
  z.object({operation:z.literal("start"),groupId:group}).strict(),
  z.object({operation:z.literal("act"),groupId:group,battleId:z.string().uuid(),sequence:z.number().int().min(1).max(256),action:actionSchema}).strict(),
  z.object({operation:z.literal("resume"),groupId:group,battleId:z.string().uuid()}).strict(),
@@ -30,11 +31,27 @@ export const villageStoryPilotRoutes:FastifyPluginAsync=async app=>{
    if(!identity.rowCount)return {ok:false,reason:"authentication_required"};
    const wins=await verifiedStoryVictories(db,id,[TUTORIAL_GROUP,...villageGroups]);
    if(!wins.includes(TUTORIAL_GROUP))return {ok:false,reason:"story_progression_required"};
+   const recruitedGroups=(await db.query<{group_id:string}>("SELECT DISTINCT group_id FROM story_battle_sessions WHERE player_id=$1 AND group_id=ANY($2::text[]) AND status='victory' AND settled_at IS NOT NULL AND COALESCE(state->>'villageRecruitmentPending','false')<>'true'",[id,wins.filter(g=>villageRecruit(g)!==null)])).rows.map(r=>r.group_id);
+   if(op.operation==="recruit"){
+    const recruit=villageRecruit(op.groupId);
+    if(!recruit||!wins.includes(op.groupId))return {ok:false,reason:"story_progression_required"};
+    if(recruitedGroups.includes(op.groupId))return {ok:true,groupId:op.groupId,replayed:true};
+    if(op.groupId==="village_nyx_encounter"&&!recruitedGroups.includes("village_crimson_encounter"))return {ok:false,reason:"story_progression_required"};
+    await db.query("INSERT INTO owned_characters(player_id,char_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[id,recruit]);
+    const ids=recruit==="nyx"?["kael","crimson_witch_legendary","nyx"]:["kael","crimson_witch_legendary"];
+    const members=(await db.query<{id:string;char_id:string}>("SELECT id,char_id FROM owned_characters WHERE player_id=$1 AND char_id=ANY($2::text[])",[id,ids])).rows;
+    if(members.length!==ids.length)throw new Error("village_recruitment_party_missing");
+    await db.query("DELETE FROM party_members WHERE player_id=$1",[id]);
+    for(let i=0;i<ids.length;i++)await db.query("INSERT INTO party_members(player_id,slot,character_id) VALUES($1,$2,$3)",[id,i+1,members.find(m=>m.char_id===ids[i])!.id]);
+    await db.query("UPDATE story_battle_sessions SET state=jsonb_set(state,'{villageRecruitmentPending}','false'::jsonb,true) WHERE player_id=$1 AND group_id=$2 AND status='victory' AND settled_at IS NOT NULL",[id,op.groupId]);
+    return {ok:true,groupId:op.groupId,replayed:false};
+   }
    if(op.operation==="status"){
     const active=(await db.query<{id:string;group_id:string}>("SELECT id,group_id FROM story_battle_sessions WHERE player_id=$1 AND status='active' AND group_id=ANY($2::text[]) LIMIT 1",[id,villageGroups])).rows[0];
-    return {ok:true,wins:wins.filter(g=>villageGroups.includes(g)),quests:villageProgress(wins),active:active?{battleId:active.id,groupId:active.group_id}:null};
+    return {ok:true,wins:wins.filter(g=>villageGroups.includes(g)),recruitedGroups,quests:villageProgress(wins.filter(g=>villageRecruit(g)===null||recruitedGroups.includes(g))),active:active?{battleId:active.id,groupId:active.group_id}:null};
    }
    if(op.operation==="start"){
+    if(!wins.includes("gerald_boss_encounter")&&((op.groupId==="village_nyx_encounter"&&!recruitedGroups.includes("village_crimson_encounter"))||(op.groupId==="gerald_boss_encounter"&&(!recruitedGroups.includes("village_crimson_encounter")||!recruitedGroups.includes("village_nyx_encounter")))))return {ok:false,reason:"story_progression_required"};
     const active=(await db.query<{id:string}>("SELECT id FROM story_battle_sessions WHERE player_id=$1 AND group_id=$2 AND status='active' LIMIT 1",[id,op.groupId])).rows[0];
     if(active)return resumeStoryBattle(db,id,active.id);
     // Gerald victory can be recovered to finish his existing cinematic, even after reconnect.

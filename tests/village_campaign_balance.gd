@@ -4,7 +4,7 @@ func _run():
  var factory=load("res://scripts/combat/combat_factory.gd")
  var ai=load("res://scripts/combat/combat_ai.gd")
  var engine_script=load("res://scripts/combat/combat_engine.gd")
- var groups=["village_slime_1","village_slime_2","village_crimson_encounter","village_crownling_1","village_crownling_2","village_crownling_3","village_nyx_encounter","gerald_boss_encounter"]
+ var groups=["village_crimson_encounter","village_nyx_encounter","gerald_boss_encounter"]
  var wins:={}
  var turns:={}
  var quakes=0
@@ -46,7 +46,7 @@ func _run():
       c.level+=1
    if group=="village_crimson_encounter": chars.append(CharacterInstance.create("crimson_witch_legendary","test_crimson"))
    if group=="village_nyx_encounter": chars.append(CharacterInstance.create("nyx","test_nyx"))
-   var bonus={"village_slime_2":60,"village_crimson_encounter":60,"village_crownling_3":100,"village_nyx_encounter":80}.get(group,0)
+   var bonus={"village_crimson_encounter":60,"village_nyx_encounter":80}.get(group,0)
    for c in chars:
     c.xp+=bonus
     while c.xp>=100+(c.level-1)*85:

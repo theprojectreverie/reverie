@@ -10,6 +10,8 @@ var _fresh := false
 var _pending := false
 var _next := 0
 var _wins: Array = []
+var _recruited: Array = []
+var _recruit_busy := false
 var _quests: Dictionary = {}
 
 static func use_public_solo(public_alpha: bool, authenticated: bool, expedition: bool, legacy_completed: bool) -> bool:
@@ -36,7 +38,7 @@ func _process(_delta: float) -> void:
 			_fresh = false
 			_notify()
 		return
-	if _pending or Time.get_ticks_msec() < _next or not AuthGateway.access_token_ready_for_connection():
+	if _recruit_busy or _pending or Time.get_ticks_msec() < _next or not AuthGateway.access_token_ready_for_connection():
 		return
 	_next = Time.get_ticks_msec() + (5000 if _solo else 2000)
 	_pending = true
@@ -81,7 +83,14 @@ func apply_status(data: Dictionary) -> bool:
 		if typeof(row.get("progress")) not in [TYPE_FLOAT,TYPE_INT] or typeof(row.get("total")) not in [TYPE_FLOAT,TYPE_INT] or float(row.progress)<0 or float(row.progress)>float(row.total):
 			return false
 		quests[row.quest]=row.duplicate(true)
-	var changed := not _fresh or quests != _quests or wins != _wins
+	var recruited: Variant = data.get("recruitedGroups")
+	if not recruited is Array:
+		return false
+	for group in recruited:
+		if group not in ["village_crimson_encounter", "village_nyx_encounter"] or group not in wins:
+			return false
+	var changed: bool = not _fresh or quests != _quests or wins != _wins or recruited != _recruited
+	_recruited = recruited.duplicate()
 	_wins=wins.duplicate()
 	_quests=quests
 	_fresh=true
@@ -95,7 +104,7 @@ func _notify() -> void:
 	EventBus.party_changed.emit()
 
 func ready_for_group(group: String, quest: String) -> bool:
-	return _fresh and group not in _wins and quest_state(quest) == "active"
+	return _fresh and group not in _wins and quest_state(quest) == "active" and (group != "village_nyx_encounter" or recruit_dialogue_seen("village_crimson_encounter")) and (group != "gerald_boss_encounter" or (recruit_dialogue_seen("village_crimson_encounter") and recruit_dialogue_seen("village_nyx_encounter")))
 
 func won(group: String) -> bool:
 	return _fresh and group in _wins
@@ -114,6 +123,39 @@ func active_quest() -> String:
 
 func party_ids() -> Array:
 	var ids: Array=["kael"]
-	if won("village_crimson_encounter"):ids.append("crimson_witch_legendary")
-	if won("village_nyx_encounter"):ids.append("nyx")
+	if won("village_crimson_encounter") and recruit_dialogue_seen("village_crimson_encounter"):ids.append("crimson_witch_legendary")
+	if won("village_nyx_encounter") and recruit_dialogue_seen("village_nyx_encounter"):ids.append("nyx")
 	return ids
+
+func recruit_dialogue_seen(group: String) -> bool:
+	return _fresh and group in _recruited
+
+func mark_recruit_dialogue_seen(group: String) -> bool:
+	if _recruit_busy or not won(group) or not AuthGateway.access_token_ready_for_connection():
+		return false
+	_recruit_busy = true
+	if _pending:
+		_http.cancel_request()
+		_pending = false
+	var request := HTTPRequest.new()
+	request.timeout = 8
+	add_child(request)
+	var error := request.request(AuthGateway.api_base_url + "/v1/village-story/", PackedStringArray(["Authorization: Bearer " + AuthGateway.access_token_for_request(), "Content-Type: application/json"]), HTTPClient.METHOD_POST, JSON.stringify({"operation":"recruit","groupId":group}))
+	var data: Variant = null
+	if error == OK:
+		var reply: Array = await request.request_completed
+		if reply[0] == HTTPRequest.RESULT_SUCCESS and reply[1] == 200:
+			data = JSON.parse_string(reply[3].get_string_from_utf8())
+	request.queue_free()
+	_recruit_busy = false
+	_next = 0
+	if not _connection_ready() or str(AuthGateway.current_player().get("id","")) != _owner or not data is Dictionary or not data.get("ok",false) or data.get("playerId") != _owner or data.get("groupId") != group:
+		_fresh = false
+		return false
+	await AuthGateway.refresh_account_roster()
+	if not _connection_ready() or str(AuthGateway.current_player().get("id","")) != _owner:
+		return false
+	if group not in _recruited:
+		_recruited.append(group)
+	_notify()
+	return true

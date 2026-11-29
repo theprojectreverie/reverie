@@ -1,8 +1,8 @@
 // The server owns the chapter order, position requirements and recruitment.
 export const villageStages=[
- {quest:"village_clear_approach",groups:["village_slime_1","village_slime_2"],positions:[[-1910,192],[-1740,220]]},
+ {quest:"village_clear_approach",groups:[],positions:[]},
  {quest:"village_crimson_duel",groups:["village_crimson_encounter"],positions:[[-1550,260]],recruit:"crimson_witch_legendary"},
- {quest:"village_clear_ruins",groups:["village_crownling_1","village_crownling_2","village_crownling_3"],positions:[[-1300,500],[-1000,800],[-750,1100]]},
+ {quest:"village_clear_ruins",groups:[],positions:[]},
  {quest:"village_nyx_duel",groups:["village_nyx_encounter"],positions:[[-500,1500]],recruit:"nyx"},
  {quest:"village_gerald_trial",groups:["gerald_boss_encounter"],positions:[[13,2865]]}
 ] as const;

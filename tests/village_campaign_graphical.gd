@@ -32,7 +32,7 @@ func _run():
  var map=zone.get_node("VillageMap")
  var ai=load("res://scripts/combat/combat_ai.gd")
  build_navigation(zone)
- var stages=["VillageSlime1","VillageSlime2","CrimsonEncounter","VillageCrownling1","VillageCrownling2","VillageCrownling3","NyxEncounter","GeraldBossSpawn/GeraldChallenge"]
+ var stages=["CrimsonEncounter","NyxEncounter","GeraldBossSpawn/GeraldChallenge"]
  for index in range(stages.size()):
   var node=map.get_node(stages[index])
   if not await walk_to(player,node.global_position+Vector2(0,52)):
@@ -45,7 +45,7 @@ func _run():
   assert(node.can_interact())
   await capture(str(index)+"_world")
   node.interact()
-  if index==7:
+  if index==2:
    var dialogue=zone.get_node("UI/Dialogue")
    for j in range(5):
     dialogue._finish_typing()
@@ -77,14 +77,21 @@ func _run():
   print("GRAPHICAL LIVE VICTORY ",battle.group_id," team=",team," player actions=",actions)
   battle._claim(true)
   for j in range(5):await process_frame
-  if index<7:
+  if index<2:
    assert(router.active_combat==null and not node.visible)
+   var recruit_dialogue=zone.get_node("UI/Dialogue")
+   assert(recruit_dialogue.visible)
+   while recruit_dialogue.visible:
+    recruit_dialogue._finish_typing()
+    if not recruit_dialogue._node.get("choices",[]).is_empty(): recruit_dialogue._choose(recruit_dialogue._node.choices[0])
+    else: recruit_dialogue._on_continue()
+    await process_frame
    await capture(str(index)+"_after")
   else:
    await create_timer(0.5).timeout
    await capture("8_gerald_after_dialogue")
    assert(gs.quest_domain.flags.get("village_gerald_defeated",false))
- print("GRAPHICAL ALL EIGHT COMBAT ENCOUNTERS COMPLETE, walk_distance=",travel_distance)
+ print("GRAPHICAL ALL THREE COMBAT ENCOUNTERS COMPLETE, walk_distance=",travel_distance)
  var deadline=Time.get_ticks_msec()+90000
  var dialogue=zone.get_node("UI/Dialogue")
  var last_dialogue=""

@@ -26,10 +26,10 @@ try{
  const a=await create(0),b=await create(1);
  const req=async(payload,token=a.token)=>(await app.inject({method:"POST",url:"/v1/village-story/",headers:{authorization:"Bearer "+token,...(solo?{"x-reverie-alpha":"1"}:{})},payload})).json();
  const start=groupId=>req({operation:"start",groupId});
- assert.equal((await start("village_slime_1")).reason,"story_progression_required");
+ assert.equal((await start("village_slime_1")).reason,"invalid_action");
  await pool.query("INSERT INTO story_battle_sessions(player_id,group_id,party_ids,status,finished_at,state) VALUES($1,'tutorial_fairy_spar',ARRAY['kael'],'victory',now(),$2::jsonb)",[a.id,JSON.stringify({view:{status:"victory"},actions:[{kind:"skill"}]})]);
  assert.equal((await start("gerald_boss_encounter")).reason,"story_progression_required");
- if(!solo)assert.equal((await start("village_slime_1")).reason,"encounter_position_required");
+ if(!solo)assert.equal((await start("village_crimson_encounter")).reason,"encounter_position_required");
  if(!solo){server=(await pool.query("INSERT INTO game_servers(server_key,display_name,region_id,status,heartbeat_at) VALUES($1,'Village QA','story_village','online',now()) RETURNING id",["village-qa-"+suffix])).rows[0].id;
  await pool.query("INSERT INTO game_server_players(server_id,player_id) VALUES($1,$2)",[server,a.id]);
  await pool.query("INSERT INTO game_server_player_state(server_id,player_id,x,y) VALUES($1,$2,-2090,112)",[server,a.id]);
@@ -42,7 +42,7 @@ try{
  };
  await pos(-500,1500);assert.equal((await start("village_nyx_encounter")).reason,"story_progression_required");
  let battleCount=0;
- for(const stage of villageStages){
+ for(const stage of villageStages.filter(s=>s.groups.length)){
   const before=await req({operation:"status"});assert.equal(before.quests.find(q=>q.quest===stage.quest).state,"active");
   for(let i=0;i<stage.groups.length;i++){
    const groupId=stage.groups[i];await pos(...stage.positions[i]);
@@ -64,6 +64,14 @@ try{
    assert.deepEqual(await req(last),{...r,replayed:true});
    assert.equal((await pool.query("SELECT count(*)::int AS n FROM currency_ledger WHERE player_id=$1 AND ref_id=$2",[a.id,bid])).rows[0].n,payout.rows[0].n);
    if(groupId!=="gerald_boss_encounter")assert.equal((await start(groupId)).reason,"already_claimed");
+   if(stage.recruit){
+    const pending=await req({operation:"status"});
+    assert.ok(!pending.recruitedGroups.includes(groupId));
+    const next=groupId==="village_crimson_encounter"?"village_nyx_encounter":"gerald_boss_encounter";
+    assert.equal((await start(next)).reason,"story_progression_required");
+    const grant=await req({operation:"recruit",groupId});assert.ok(grant.ok);
+    assert.equal((await req({operation:"recruit",groupId})).replayed,true);
+   }
    console.log("PASS verified victory",groupId,"party",villageParty(groupId),"actions",r.view.sequence);
    battleCount++;
   }
@@ -75,6 +83,6 @@ try{
    assert.ok(party.includes(stage.recruit));console.log("PASS transactional recruit",stage.recruit,party);
   }
  }
- assert.equal(battleCount,8);
+ assert.equal(battleCount,3);
  console.log(solo?"PUBLIC SOLO VILLAGE SERVER E2E COMPLETE":"VILLAGE SERVER E2E COMPLETE");
 }finally{await app.close();if(server)await pool.query("DELETE FROM game_servers WHERE id=$1",[server]);await pool.query("DELETE FROM accounts WHERE email=ANY($1::text[])",[emails]);await pool.end();}

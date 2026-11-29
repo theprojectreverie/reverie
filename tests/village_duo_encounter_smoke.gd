@@ -18,7 +18,9 @@ func _run():
  for i in range(5): await physics_frame
  var map=v.get_node("VillageMap")
  var gerald=map.get_node("GeraldBossSpawn/GeraldChallenge")
- var stages=["VillageSlime1","VillageSlime2","CrimsonEncounter","VillageCrownling1","VillageCrownling2","VillageCrownling3","NyxEncounter"]
+ var stages=["CrimsonEncounter","NyxEncounter"]
+ for removed in ["VillageSlime1","VillageSlime2","VillageCrownling1","VillageCrownling2","VillageCrownling3"]:
+  assert(not map.has_node(removed))
  var space=v.get_world_2d().direct_space_state
  for name in stages:
   var point=map.get_node(name).global_position
@@ -29,21 +31,20 @@ func _run():
   query.transform=Transform2D(0,point)
   query.collision_mask=1
   assert(space.intersect_shape(query,1).is_empty())
- print("ALL SEVEN CLEAR")
+ print("TWO DUEL POSITIONS CLEAR")
  var policy=load("res://scripts/world/six_zone_reverie/village_witch_duo_encounter.gd")
  assert(policy.permits_local_story(true,true,false,false))
  assert(not policy.permits_local_story(true,false,false,false))
  assert(not policy.permits_local_story(true,true,true,false))
  assert(not policy.permits_local_story(true,true,false,true))
  print("PUBLIC ALPHA VILLAGE POLICY PASS")
- assert(q.quest_state("village_clear_approach")=="active")
+ assert(q.quest_state("village_crimson_duel")=="active")
  assert(not gerald.can_interact())
  assert(roster.effective_party_ids().size()==1)
  for i in range(stages.size()):
   var n=map.get_node(stages[i])
   assert(n.visible and n.can_interact())
-  if i<2: assert(not map.get_node("CrimsonEncounter").visible)
-  if i<6: assert(not map.get_node("NyxEncounter").visible)
+  if i==0: assert(not map.get_node("NyxEncounter").visible)
   assert(not gerald.can_interact())
   # Exercise reward pipeline and world result handler, not fake account ownership.
   n.engaged=true
@@ -53,10 +54,18 @@ func _run():
   gs.reward_domain.apply_battle_result(n.group_id,true)
   n._on_battle_finished({"group_id":n.group_id,"victory":true})
   assert(not n.visible and n.defeated)
-  if i==2:
+  await process_frame
+  await process_frame
+  var dialogue=v.get_node("UI/Dialogue")
+  assert(dialogue.visible)
+  assert(roster.effective_party_ids().size()==i+1)
+  assert(not gerald.can_interact())
+  dialogue.close()
+  await process_frame
+  if i==0:
    assert(roster.owns_character("crimson_witch_legendary"))
    assert(roster.effective_party_ids().size()==2)
-  if i==6:
+  if i==1:
    assert(roster.owns_character("nyx"))
    assert(roster.effective_party_ids().size()==3)
   print("STAGE PASS ",n.group_id," active_party=",roster.effective_party_ids().size())

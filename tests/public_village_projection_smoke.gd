@@ -14,13 +14,18 @@ func run():
  root.add_child(sync)
  sync._owner="qa-owner"
  var states=[]
+ var q=root.get_node("GameState").quest_domain
+ q.flags.erase("village_recruit_dialogue_qa-owner_village_crimson_encounter")
  for i in range(SYNC.QUESTS.size()):
-  states.append({"quest":SYNC.QUESTS[i],"state":"complete" if i<2 else "active" if i==2 else "not_started","progress":2 if i==0 else 1 if i==1 else 0,"total":2 if i==0 else 3 if i==2 else 1})
- var snapshot={"ok":true,"playerId":"qa-owner","wins":["village_slime_1","village_slime_2","village_crimson_encounter"],"quests":states}
+  states.append({"quest":SYNC.QUESTS[i],"state":"complete" if i<3 else "active" if i==3 else "not_started","progress":1 if i==1 else 0,"total":0 if i in [0,2] else 1})
+ var snapshot={"ok":true,"playerId":"qa-owner","wins":["village_crimson_encounter"],"recruitedGroups":[],"quests":states}
+ assert(sync.apply_status(snapshot))
+ assert(sync.party_ids()==["kael"])
+ assert(not sync.ready_for_group("village_nyx_encounter","village_nyx_duel"))
+ snapshot.recruitedGroups=["village_crimson_encounter"]
  assert(sync.apply_status(snapshot))
  assert(sync.party_ids()==["kael","crimson_witch_legendary"])
- assert(sync.ready_for_group("village_crownling_1","village_clear_ruins"))
- assert(not sync.ready_for_group("village_nyx_encounter","village_nyx_duel"))
+ assert(sync.ready_for_group("village_nyx_encounter","village_nyx_duel"))
  assert(not sync.ready_for_group("village_crimson_encounter","village_crimson_duel"))
  var wrong=snapshot.duplicate(true)
  wrong.playerId="other"

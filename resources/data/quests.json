@@ -528,8 +528,7 @@
     "rewards": {
       "xp": 60,
       "gold": 20
-    },
-    "requires": "village_clear_approach"
+    }
   },
   "village_clear_ruins": {
     "name": "Through the Ruins",
@@ -552,20 +551,20 @@
   "village_nyx_duel": {
     "name": "The Moonlit Stranger",
     "region": "greenward",
-    "summary": "Find and challenge Nyx after clearing the ruins.",
+    "summary": "Find and challenge Nyx after speaking with Crimson Witch.",
     "steps": [
       {
         "type": "kill",
         "target": "nyx_rival",
         "count": 1,
-        "text": "Find and challenge Nyx after clearing the ruins."
+        "text": "Find and challenge Nyx after speaking with Crimson Witch."
       }
     ],
     "rewards": {
       "xp": 80,
       "gold": 20
     },
-    "requires": "village_clear_ruins"
+    "requires": "village_crimson_duel"
   },
   "village_gerald_trial": {
     "name": "The Fallen Guardian",

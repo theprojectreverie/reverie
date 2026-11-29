@@ -64,7 +64,7 @@ func _village_recruits_ready() -> bool:
  var zone := get_tree().current_scene
  if zone == null or zone.name != &"StandaloneVillage":
   return true
- return GameState.quest_domain.quest_state("village_nyx_duel") == "complete"
+ return GameState.quest_domain.quest_state("village_crimson_duel") == "complete" and GameState.quest_domain.quest_state("village_nyx_duel") == "complete" and bool(GameState.quest_domain.flags.get("village_recruited_crimson_witch_legendary", false)) and bool(GameState.quest_domain.flags.get("village_recruited_nyx", false))
 
 func interact() -> void:
  if not can_interact(): return

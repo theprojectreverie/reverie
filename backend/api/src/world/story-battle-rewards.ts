@@ -1,4 +1,4 @@
-import {villageProgressionEnabled,villageRecruit,villageGroups,villageStageFor,villageStages,villageParty} from "./village-progression.js";
+import {villageProgressionEnabled,villageRecruit,villageGroups,villageStageFor,villageStages} from "./village-progression.js";
 import {verifiedStoryVictories} from "./story-progression-proof.js";
 import {randomInt} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -87,16 +87,9 @@ export async function settleStoryVictory(db:PoolClient,playerId:string,battleId:
   const next=reward.xp?gainCharacterXp(member.level,Number(member.xp),member.ascension,reward.xp):{level:member.level,xp:Number(member.xp)};
   await db.query("UPDATE owned_characters SET level=$2,xp=$3,bond=bond+2 WHERE id=$1",[member.id,next.level,next.xp]);
  }
- if(village){
-  const recruit=villageRecruit(row.group_id);
-  if(recruit){
-   await db.query("INSERT INTO owned_characters(player_id,char_id) VALUES($1,$2) ON CONFLICT DO NOTHING",[playerId,recruit]);
-   const ids=recruit==="nyx"?villageParty("gerald_boss_encounter"):villageParty("village_crownling_1");
-   const members=(await db.query<{id:string;char_id:string}>("SELECT id,char_id FROM owned_characters WHERE player_id=$1 AND char_id=ANY($2::text[])",[playerId,ids])).rows;
-   if(members.length!==ids.length)throw new Error("village_recruitment_party_missing");
-   await db.query("DELETE FROM party_members WHERE player_id=$1",[playerId]);
-   for(let i=0;i<ids.length;i++)await db.query("INSERT INTO party_members(player_id,slot,character_id) VALUES($1,$2,$3)",[playerId,i+1,members.find(m=>m.char_id===ids[i])!.id]);
-  }
+ if(village&&villageRecruit(row.group_id)){
+  // Persist pending recruitment in the trusted battle row, never a client save.
+  await db.query("UPDATE story_battle_sessions SET state=jsonb_set(state,'{villageRecruitmentPending}','true'::jsonb,true) WHERE id=$1",[ref]);
  }
  await db.query("UPDATE players SET xp=xp+$2 WHERE id=$1",[playerId,Math.floor(reward.xp/2)]);
  await recordOnlineDailyVictory(db,playerId,false,groups[row.group_id]!.region,row.group_id);

@@ -6,7 +6,7 @@ export const VILLAGE_GROUP="gerald_boss_encounter";
 export const FINALE_GROUP="revienna_encounter";
 export const MIRENE_GROUP="mirene_encounter";
 export function isOneTimeStoryEncounter(groupId:string):boolean{
- return [TUTORIAL_GROUP,VILLAGE_GROUP,MIRENE_GROUP,FINALE_GROUP,...villageGroups].includes(groupId);
+ return [TUTORIAL_GROUP,VILLAGE_GROUP,MIRENE_GROUP,FINALE_GROUP,"village_slime_1","village_slime_2","village_crownling_1","village_crownling_2","village_crownling_3",...villageGroups].includes(groupId);
 }
 /** A server-produced terminal view is required. Tutorial has no reward ledger. */
 export async function verifiedStoryVictories(db:PoolClient,playerId:string,groups:readonly string[]):Promise<string[]>{

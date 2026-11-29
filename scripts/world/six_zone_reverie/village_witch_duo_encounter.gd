@@ -7,9 +7,8 @@ extends Interactable
 @export var label_text: String
 var engaged := false
 var defeated := false
-const FIRST_QUEST := "village_clear_approach"
+var _recruiting := false
 const FIRST_RECRUIT := "village_crimson_duel"
-const SECOND_QUEST := "village_clear_ruins"
 const SECOND_RECRUIT := "village_nyx_duel"
 const FINAL_QUEST := "village_gerald_trial"
 
@@ -41,7 +40,9 @@ func _refresh() -> void:
 	var online := _online_sync()
 	if online != null:
 		defeated = online.won(group_id)
-		enabled = online.ready_for_group(group_id, quest_id)
+		if defeated and not online.recruit_dialogue_seen(group_id) and (group_id != "village_nyx_encounter" or online.recruit_dialogue_seen("village_crimson_encounter")):
+			_play_recruitment.call_deferred()
+		enabled = online.ready_for_group(group_id, quest_id) and not _recruiting
 		visible = enabled
 		if enabled:
 			add_to_group("world_minimap_monsters")
@@ -49,10 +50,19 @@ func _refresh() -> void:
 			remove_from_group("world_minimap_monsters")
 		return
 	var q := GameState.quest_domain
-	if local_story_available() and not bool(q.flags.get("village_gerald_defeated", false)) and q.quest_state(FIRST_QUEST) == "not_started":
-		q.start_quest(FIRST_QUEST)
+	if local_story_available() and not bool(q.flags.get("village_gerald_defeated", false)):
+		for old in ["village_clear_approach", "village_clear_ruins"]:
+			q.quests.erase(old)
+		if q.quest_state(FIRST_RECRUIT) == "not_started":
+			q.start_quest(FIRST_RECRUIT)
+		elif q.quest_state(FIRST_RECRUIT) == "complete" and q.quest_state(SECOND_RECRUIT) == "not_started":
+			q.start_quest(SECOND_RECRUIT)
+		elif q.quest_state(SECOND_RECRUIT) == "complete" and q.quest_state(FINAL_QUEST) == "not_started":
+			q.start_quest(FINAL_QUEST)
 	defeated = bool(q.flags.get("village_encounter_won_" + group_id, false))
-	enabled = local_story_available() and not bool(q.flags.get("village_gerald_defeated", false)) and not defeated and q.quest_state(quest_id) == "active" and (requires_quest.is_empty() or q.quest_state(requires_quest) == "complete")
+	if defeated and not bool(q.flags.get("village_recruited_" + recruit_id, false)):
+		_play_recruitment.call_deferred()
+	enabled = local_story_available() and not _recruiting and not bool(q.flags.get("village_gerald_defeated", false)) and not defeated and q.quest_state(quest_id) == "active" and (requires_quest.is_empty() or q.quest_state(requires_quest) == "complete")
 	visible = enabled
 	if enabled:
 		add_to_group("world_minimap_monsters")
@@ -86,6 +96,54 @@ func _on_battle_finished(result: Dictionary) -> void:
 	if _online_sync() != null or not local_story_available() or not bool(result.get("victory", false)) or bool(q.flags.get("village_encounter_won_" + group_id, false)):
 		return
 	q.flags["village_encounter_won_" + group_id] = true
+	GameState.save_now()
+	_refresh()
+	_play_recruitment.call_deferred()
+
+func _play_recruitment() -> void:
+	if _recruiting or not is_inside_tree() or recruit_id.is_empty():
+		return
+	var q := GameState.quest_domain
+	var online := _online_sync()
+	if online != null and (not online.won(group_id) or online.recruit_dialogue_seen(group_id)):
+		return
+	if online == null and (not bool(q.flags.get("village_encounter_won_" + group_id, false)) or bool(q.flags.get("village_recruited_" + recruit_id, false))):
+		return
+	_recruiting = true
+	var zone := get_tree().current_scene
+	var dialogue := zone.get_node_or_null("UI/Dialogue") as DialogueBox
+	var player := zone.get("checkpoint_player") as CharacterBody2D
+	var combat := zone.get_node_or_null("UI/Combat")
+	while is_instance_valid(combat) and combat.get_child_count() > 0:
+		await get_tree().process_frame
+		if not is_inside_tree() or not is_instance_valid(zone):
+			return
+	if dialogue == null or dialogue.visible or not is_instance_valid(player):
+		_recruiting = false
+		return
+	player.input_enabled = false
+	player.velocity = Vector2.ZERO
+	TouchInput.release()
+	var dialogue_id := "village_crimson_recruit" if recruit_id == "crimson_witch_legendary" else "village_nyx_recruit"
+	dialogue.open(dialogue_id)
+	if dialogue.visible:
+		await dialogue.closed
+	if not is_inside_tree() or not is_instance_valid(zone):
+		return
+	if online != null:
+		if await online.mark_recruit_dialogue_seen(group_id):
+			EventBus.toast_requested.emit(label_text + " joined Kael's team.")
+		else:
+			EventBus.toast_requested.emit("Recruitment not saved. Reconnect to retry.")
+	else:
+		_finish_local_recruitment()
+	_recruiting = false
+	if is_instance_valid(player):
+		player.input_enabled = true
+	_refresh()
+
+func _finish_local_recruitment() -> void:
+	var q := GameState.quest_domain
 	if not recruit_id.is_empty():
 		if not AuthGateway.is_authenticated() and not GameState.roster_domain.owns_character(recruit_id):
 			GameState.roster_domain.add_character(recruit_id)
@@ -96,7 +154,7 @@ func _on_battle_finished(result: Dictionary) -> void:
 		EventBus.toast_requested.emit(label_text + " joined Kael's team.")
 	if q.quest_ready(quest_id):
 		q.complete_quest(quest_id)
-		var next := str({FIRST_QUEST:FIRST_RECRUIT,FIRST_RECRUIT:SECOND_QUEST,SECOND_QUEST:SECOND_RECRUIT,SECOND_RECRUIT:FINAL_QUEST}.get(quest_id,""))
+		var next := str({FIRST_RECRUIT:SECOND_RECRUIT,SECOND_RECRUIT:FINAL_QUEST}.get(quest_id,""))
 		if not next.is_empty():
 			q.start_quest(next)
 	GameState.save_now()
