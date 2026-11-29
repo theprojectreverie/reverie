@@ -10,6 +10,100 @@
 
 [ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/extra2.png" id="extra2_tex"]
 
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/npc_walk.png" id="npc_walk_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/extra1_walk.png" id="extra1_walk_tex"]
+
+[ext_resource type="Texture2D" path="res://assets/environment/regional_life/royal_gate/extra2_walk.png" id="extra2_walk_tex"]
+
+[sub_resource type="AtlasTexture" id="npc_walk0"]
+
+atlas = ExtResource("npc_walk_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="npc_walk1"]
+
+atlas = ExtResource("npc_walk_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="npc_walk2"]
+
+atlas = ExtResource("npc_walk_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra1_walk0"]
+
+atlas = ExtResource("extra1_walk_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra1_walk1"]
+
+atlas = ExtResource("extra1_walk_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra1_walk2"]
+
+atlas = ExtResource("extra1_walk_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra1_walk3"]
+
+atlas = ExtResource("extra1_walk_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra2_walk0"]
+
+atlas = ExtResource("extra2_walk_tex")
+
+region = Rect2(0, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra2_walk1"]
+
+atlas = ExtResource("extra2_walk_tex")
+
+region = Rect2(128, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra2_walk2"]
+
+atlas = ExtResource("extra2_walk_tex")
+
+region = Rect2(256, 0, 128, 128)
+
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="extra2_walk3"]
+
+atlas = ExtResource("extra2_walk_tex")
+
+region = Rect2(384, 0, 128, 128)
+
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="npc_0"]
 
 atlas = ExtResource("npc_tex")
@@ -28,7 +122,7 @@ filter_clip = true
 
 [sub_resource type="SpriteFrames" id="npc_frames"]
 
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("npc_0")}, {"duration": 1.0, "texture": SubResource("npc_1")}], "loop": true, "name": &"idle", "speed": 1.6}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("npc_0")}, {"duration": 1.0, "texture": SubResource("npc_1")}], "loop": true, "name": &"idle", "speed": 1.6}, {"frames": [{"duration": 1.0, "texture": SubResource("npc_walk0")}, {"duration": 1.0, "texture": SubResource("npc_walk1")}, {"duration": 1.0, "texture": SubResource("npc_walk2")}], "loop": true, "name": &"walk", "speed": 5.0}]
 
 [sub_resource type="AtlasTexture" id="prop_0"]
 
@@ -94,7 +188,7 @@ filter_clip = true
 
 [sub_resource type="SpriteFrames" id="extra1_frames"]
 
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra1_0")}, {"duration": 1.0, "texture": SubResource("extra1_1")}], "loop": true, "name": &"idle", "speed": 1.5}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra1_0")}, {"duration": 1.0, "texture": SubResource("extra1_1")}], "loop": true, "name": &"idle", "speed": 1.5}, {"frames": [{"duration": 1.0, "texture": SubResource("extra1_walk0")}, {"duration": 1.0, "texture": SubResource("extra1_walk1")}, {"duration": 1.0, "texture": SubResource("extra1_walk2")}, {"duration": 1.0, "texture": SubResource("extra1_walk3")}], "loop": true, "name": &"walk", "speed": 5.0}]
 
 [sub_resource type="Animation" id="extra1_idle"]
 
@@ -124,7 +218,7 @@ filter_clip = true
 
 [sub_resource type="SpriteFrames" id="extra2_frames"]
 
-animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra2_0")}], "loop": true, "name": &"idle", "speed": 1.5}]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("extra2_0")}], "loop": true, "name": &"idle", "speed": 1.5}, {"frames": [{"duration": 1.0, "texture": SubResource("extra2_walk0")}, {"duration": 1.0, "texture": SubResource("extra2_walk1")}, {"duration": 1.0, "texture": SubResource("extra2_walk2")}, {"duration": 1.0, "texture": SubResource("extra2_walk3")}], "loop": true, "name": &"walk", "speed": 5.0}]
 
 [sub_resource type="Animation" id="extra2_idle"]
 
@@ -172,11 +266,12 @@ animation = &"idle"
 
 autoplay = "idle"
 
-[node name="FootBody" type="StaticBody2D" parent="Resident"]
+[node name="FootBody" type="AnimatableBody2D" parent="Resident"]
+sync_to_physics = false
 
 collision_layer = 4
 
-collision_mask = 0
+collision_mask = 7
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Resident/FootBody"]
 
@@ -242,11 +337,12 @@ libraries = {&"": SubResource("extra1_library")}
 
 autoplay = "breathe"
 
-[node name="FootBody" type="StaticBody2D" parent="Resident2"]
+[node name="FootBody" type="AnimatableBody2D" parent="Resident2"]
+sync_to_physics = false
 
 collision_layer = 4
 
-collision_mask = 0
+collision_mask = 7
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Resident2/FootBody"]
 
@@ -284,11 +380,12 @@ libraries = {&"": SubResource("extra2_library")}
 
 autoplay = "breathe"
 
-[node name="FootBody" type="StaticBody2D" parent="Resident3"]
+[node name="FootBody" type="AnimatableBody2D" parent="Resident3"]
+sync_to_physics = false
 
 collision_layer = 4
 
-collision_mask = 0
+collision_mask = 7
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Resident3/FootBody"]
 
