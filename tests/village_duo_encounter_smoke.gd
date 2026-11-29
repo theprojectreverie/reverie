@@ -44,7 +44,10 @@ func _run():
  for i in range(stages.size()):
   var n=map.get_node(stages[i])
   assert(n.visible and n.can_interact())
-  if i==0: assert(not map.get_node("NyxEncounter").visible)
+  if i==0:
+   var nyx=map.get_node("NyxEncounter")
+   assert(nyx.visible and nyx.can_interact() and not nyx._battle_ready)
+   assert(n._battle_ready)
   assert(not gerald.can_interact())
   # Exercise reward pipeline and world result handler, not fake account ownership.
   n.engaged=true

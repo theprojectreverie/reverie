@@ -103,8 +103,14 @@ func _notify() -> void:
 		EventBus.quest_updated.emit(quest)
 	EventBus.party_changed.emit()
 
+func has_fresh_status() -> bool:
+	return _fresh
+
 func ready_for_group(group: String, quest: String) -> bool:
 	return _fresh and group not in _wins and quest_state(quest) == "active" and (group != "village_nyx_encounter" or recruit_dialogue_seen("village_crimson_encounter")) and (group != "gerald_boss_encounter" or (recruit_dialogue_seen("village_crimson_encounter") and recruit_dialogue_seen("village_nyx_encounter")))
+
+func known_won(group: String) -> bool:
+	return group in _wins and str(AuthGateway.current_player().get("id","")) == _owner
 
 func won(group: String) -> bool:
 	return _fresh and group in _wins

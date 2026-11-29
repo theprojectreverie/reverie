@@ -8,6 +8,7 @@ extends Interactable
 var engaged := false
 var defeated := false
 var _recruiting := false
+var _battle_ready := false
 const FIRST_RECRUIT := "village_crimson_duel"
 const SECOND_RECRUIT := "village_nyx_duel"
 const FINAL_QUEST := "village_gerald_trial"
@@ -42,9 +43,11 @@ func _refresh() -> void:
 		defeated = online.won(group_id)
 		if defeated and not online.recruit_dialogue_seen(group_id) and (group_id != "village_nyx_encounter" or online.recruit_dialogue_seen("village_crimson_encounter")):
 			_play_recruitment.call_deferred()
-		enabled = online.ready_for_group(group_id, quest_id) and not _recruiting
-		visible = enabled
-		if enabled:
+		_battle_ready = online.ready_for_group(group_id, quest_id) and not _recruiting
+		visible = not online.known_won(group_id) and not online.known_won("gerald_boss_encounter")
+		enabled = visible and not _recruiting
+		_update_prompt(online)
+		if _battle_ready:
 			add_to_group("world_minimap_monsters")
 		else:
 			remove_from_group("world_minimap_monsters")
@@ -62,12 +65,22 @@ func _refresh() -> void:
 	defeated = bool(q.flags.get("village_encounter_won_" + group_id, false))
 	if defeated and not bool(q.flags.get("village_recruited_" + recruit_id, false)):
 		_play_recruitment.call_deferred()
-	enabled = local_story_available() and not _recruiting and not bool(q.flags.get("village_gerald_defeated", false)) and not defeated and q.quest_state(quest_id) == "active" and (requires_quest.is_empty() or q.quest_state(requires_quest) == "complete")
-	visible = enabled
-	if enabled:
+	_battle_ready = local_story_available() and not _recruiting and not bool(q.flags.get("village_gerald_defeated", false)) and not defeated and q.quest_state(quest_id) == "active" and (requires_quest.is_empty() or q.quest_state(requires_quest) == "complete")
+	visible = local_story_available() and not defeated and not bool(q.flags.get("village_gerald_defeated", false))
+	enabled = visible and not _recruiting
+	_update_prompt(null)
+	if _battle_ready:
 		add_to_group("world_minimap_monsters")
 	else:
 		remove_from_group("world_minimap_monsters")
+
+func _update_prompt(online: Node) -> void:
+	if _battle_ready:
+		prompt = "Challenge " + label_text
+	elif online != null and not online.has_fresh_status():
+		prompt = "Speak to " + label_text
+	else:
+		prompt = "Speak to " + label_text
 
 func can_interact() -> bool:
 	return super.can_interact() and not engaged and (local_story_available() or _online_sync() != null)
@@ -81,11 +94,20 @@ func interact() -> void:
 	var player := zone.get("checkpoint_player") as CharacterBody2D
 	if not is_instance_valid(player) or not bool(player.get("input_enabled")) or player.global_position.distance_to(global_position) > interaction_radius:
 		return
+	if not _battle_ready:
+		var online := _online_sync()
+		if online != null and not online.has_fresh_status():
+			EventBus.toast_requested.emit("Village progress is syncing. Reconnect if this persists.")
+		elif group_id == "village_nyx_encounter":
+			EventBus.toast_requested.emit("Nyx: Meet the Crimson Witch first.")
+		else:
+			EventBus.toast_requested.emit("This challenge is not ready yet.")
+		return
 	engaged = true
 	EventBus.encounter_requested.emit(group_id, self)
 
 func receive_world_hit(amount: float) -> void:
-	if amount > 0:
+	if amount > 0 and _battle_ready:
 		interact()
 
 func _on_battle_finished(result: Dictionary) -> void:
