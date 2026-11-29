@@ -38,6 +38,11 @@ func _play_state(state: int) -> void:
 		ActorVisual.S_VICTORY: clip = &"victory"
 		ActorVisual.S_DEFEAT: clip = &"defeat"
 		ActorVisual.S_CAST: clip = &"cast"
+	if state == ActorVisual.S_CAST and owner_visual.get_parent().is_in_group("player"):
+		player.stop()
+		_clear_transient_particles()
+		visible = false
+		return
 	visible = true
 	if player.has_animation(clip):
 		player.play(clip)

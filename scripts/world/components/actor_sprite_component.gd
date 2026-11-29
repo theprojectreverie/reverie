@@ -189,7 +189,12 @@ func update_sprite_frame() -> void:
 	var key: int = (visual.animator.state << 16) | (visual.animator.direction << 8) | visual.animator.frame
 	var texture: Texture2D
 	if visual.animator.state == CharacterAnimator.CAST_STATE:
-		texture = visual.frame_source.cast_frame(visual.animator.direction, visual.animator.frame)
+		if visual.character_id == "kael" and visual.get_parent().is_in_group("player"):
+			# Reuse the authored directional sword frames, never the old distorted cast atlas.
+			var pose_frames := [0, 1, 2, 3, 5, 6, 7]
+			texture = visual.frame_source.frame(ActorVisual.S_ATTACK, visual.animator.direction, pose_frames[clampi(visual.animator.frame, 0, pose_frames.size() - 1)])
+		else:
+			texture = visual.frame_source.cast_frame(visual.animator.direction, visual.animator.frame)
 		if texture == null:
 			texture = visual.frame_source.frame(visual.animator.state, visual.animator.direction, visual.animator.frame)
 	else:

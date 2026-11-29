@@ -12,6 +12,7 @@ var dodge_time := 0.0
 var dodge_recovery := 0.0
 var dodge_direction := Vector2.ZERO
 var skill_cooldown := 0.0
+const CRIMSON_RUPTURE_WAVE := preload("res://scenes/characters/components/crimson_rupture_wave.tscn")
 @export var max_hp := 100.0
 var hp := 100.0
 var hurt_cooldown := 0.0
@@ -61,6 +62,8 @@ func try_skill() -> bool:
 		return false
 	if player.visual == null or player.visual.animator == null or (not player.visual.animator.is_looping() and not player.visual.animator.is_finished()):
 		return false
+	if player.avatar_id.begins_with("kael"):
+		player.visual.set_move_direction(player.facing_direction)
 	player.presentation_component.play_cast()
 	if player.visual.animator.state != CharacterAnimator.CAST_STATE:
 		return false
@@ -73,6 +76,12 @@ func try_skill() -> bool:
 	return true
 
 func _resolve_skill() -> void:
+	if player.avatar_id.begins_with("kael"):
+		var wave := CRIMSON_RUPTURE_WAVE.instantiate() as Node2D
+		var world := player.get_parent()
+		world.add_child(wave)
+		world.move_child(wave, player.get_index())
+		wave.global_transform = Transform2D(0.0, player.global_position + Vector2(0, -0.5))
 	for target in get_tree().get_nodes_in_group("world_action_targets"):
 		if is_instance_valid(target) and not target.get("defeated") and target.has_method("receive_world_hit") and player.global_position.distance_to(target.global_position) <= 95.0:
 			target.receive_world_hit(40.0)
