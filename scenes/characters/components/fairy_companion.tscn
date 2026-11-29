@@ -111,7 +111,7 @@ animations = [{"frames": [{"duration": 1.0, "texture": SubResource("south_0")}, 
 
 [node name="FairyCompanion" type="Node2D"]
 position = Vector2(51, -85)
-z_index = 2
+z_index = 0
 script = ExtResource("follow")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
