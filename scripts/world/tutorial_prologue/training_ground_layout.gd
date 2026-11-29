@@ -105,6 +105,7 @@ func _show_line() -> void:
  line.text = _touch_instruction(str(entry[1]))
  speaker.add_theme_color_override("font_color", Color("#b5dcff") if speaker.text == "Kael" else Color("#ffc1e0"))
  next_button.text = "Continue"
+ $TutorialHUD/SparDialogue/Content/Continue/GuideArrow.hide()
  next_button.remove_theme_color_override("font_color")
  next_button.remove_theme_stylebox_override("normal")
  next_button.remove_theme_stylebox_override("hover")
@@ -116,6 +117,7 @@ func _show_line() -> void:
    "challenge", "retry": next_button.text = "Accept challenge"
    "summon":
     next_button.text = "Summon (Free)"
+    $TutorialHUD/SparDialogue/Content/Continue/GuideArrow.show()
     next_button.add_theme_color_override("font_color", Color("#fff4d2"))
     next_button.add_theme_stylebox_override("normal", UITheme.style(Color("#553418"), Color("#f2c674"), 8, 3, 10))
     next_button.add_theme_stylebox_override("hover", UITheme.style(Color("#76502a"), Color("#ffe5a6"), 8, 3, 10))

@@ -7,6 +7,10 @@ func _run():
  var gs=root.get_node("GameState")
  var q=gs.quest_domain
  var roster=gs.roster_domain
+ q.flags["tutorial_complete"]=true
+ q.flags.erase("chapter_manual_quest")
+ q.flags.erase("chapter_tracking_paused")
+ var nav=load("res://scripts/world/six_zone_reverie/chapter_navigation.gd")
  for id in ["village_clear_approach","village_crimson_duel","village_clear_ruins","village_nyx_duel","village_gerald_trial"]:
   q.quests.erase(id)
  for flag in q.flags.keys():
@@ -44,6 +48,8 @@ func _run():
  for i in range(stages.size()):
   var n=map.get_node(stages[i])
   assert(n.visible and n.can_interact())
+  var guidance=nav.resolve(v)
+  assert(guidance.get("valid",false) and guidance.position==n.global_position)
   if i==0:
    var nyx=map.get_node("NyxEncounter")
    assert(nyx.visible and nyx.can_interact() and not nyx._battle_ready)
@@ -73,6 +79,7 @@ func _run():
    assert(roster.effective_party_ids().size()==3)
   print("STAGE PASS ",n.group_id," active_party=",roster.effective_party_ids().size())
  assert(gerald.can_interact())
+ assert(nav.resolve(v).position==gerald.global_position)
  assert(q.quest_state("village_gerald_trial")=="active")
  var factory=load("res://scripts/combat/combat_factory.gd")
  var party=factory.player_units()

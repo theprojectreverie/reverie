@@ -6,47 +6,43 @@ extends Node2D
 var _time := 0.0
 var _distance := INF
 
-var _ground_halo: Polygon2D
-var _outer_ring: Line2D
-var _secondary_ring: Line2D
-var _beacon_glow: Line2D
-var _beacon_core: Line2D
-var _target_glyph: Polygon2D
-var _target_core: Polygon2D
-var _sparks: Array[Polygon2D] = []
-
+@export var tutorial_mode := ""
+@onready var _arrow: Sprite2D = $GuideArrow
+var _height := 82.0
 
 func _ready() -> void:
-	_resolve_nodes()
 	z_index = 35
 	set_process(true)
 
-
-func _resolve_nodes() -> void:
-	_ground_halo = get_node_or_null("GroundHalo") as Polygon2D
-	_outer_ring = get_node_or_null("OuterRing") as Line2D
-	_secondary_ring = get_node_or_null("SecondaryRing") as Line2D
-	_beacon_glow = get_node_or_null("BeaconGlow") as Line2D
-	_beacon_core = get_node_or_null("BeaconCore") as Line2D
-	_target_glyph = get_node_or_null("TargetGlyph") as Polygon2D
-	_target_core = get_node_or_null("TargetCore") as Polygon2D
-	_sparks.clear()
-	var sparks_root := get_node_or_null("Sparks")
-	if sparks_root != null:
-		for child in sparks_root.get_children():
-			if child is Polygon2D:
-				_sparks.append(child as Polygon2D)
-
+func _tutorial_target(chapter: Node2D) -> Node2D:
+	if tutorial_mode == "bedroom":
+		return chapter.get_node_or_null("ExitTrigger").get_child(0) as Node2D
+	if tutorial_mode == "training":
+		if chapter.get("sparring") or chapter.get("finishing") or not str(chapter.get("dialogue_stage")).is_empty():
+			return null
+		return chapter.get_node_or_null("TutorialProps/PracticeDummy") if chapter.get("practice_ready") and not chapter.get("dummy_complete") else chapter.get_node_or_null("CompanionNPC")
+	return null
 
 func _process(delta: float) -> void:
 	_time += delta
 	var chapter := get_parent() as Node2D
+	if not tutorial_mode.is_empty():
+		var player := chapter.get_node_or_null("Kael") as Node2D
+		var target := _tutorial_target(chapter)
+		visible = is_instance_valid(target) and is_instance_valid(player) and bool(player.get("input_enabled")) and not bool(player.get("network_recovery_paused"))
+		if visible:
+			global_position = target.global_position
+			_height = 72.0 if tutorial_mode == "bedroom" else 108.0
+			_distance = player.global_position.distance_to(global_position)
+			_animate_nodes()
+		return
 	if chapter != null and (str(chapter.name).begins_with("StandaloneZone") or chapter.name=="StandaloneVillage"):
 		var guidance: Dictionary = chapter.get_meta("chapter_navigation",{})
 		var player := chapter.get("checkpoint_player") as Node2D
 		visible = bool(guidance.get("valid",false)) and is_instance_valid(player) and not bool(player.get("network_recovery_paused")) and bool(player.get("input_enabled"))
 		if visible:
 			global_position = guidance.position
+			_height = float(guidance.get("arrow_height", 100.0))
 			_distance = player.global_position.distance_to(global_position)
 			_animate_nodes()
 		return
@@ -85,37 +81,22 @@ func _process(delta: float) -> void:
 
 
 func _animate_nodes() -> void:
-	if _ground_halo == null or _outer_ring == null or _secondary_ring == null or _beacon_glow == null or _beacon_core == null or _target_glyph == null or _target_core == null:
+	if _arrow == null:
 		return
-	var proximity := 1.0 - clampf(_distance / 420.0, 0.0, 1.0)
-	var pulse := 0.5 + 0.5 * sin(_time * (2.2 + proximity * 2.5))
-	var strength := 0.62 + proximity * 0.34
-	var color := Color("#d5a85d").lerp(Color("#fff2c3"), proximity * 0.72)
-	var ring_radius := 18.0 + pulse * 2.0 + proximity * 4.0
-
-	_ground_halo.color = Color(color.r, color.g, color.b, strength * 0.07)
-	_outer_ring.default_color = Color(color.r, color.g, color.b, strength * 0.72)
-	_outer_ring.width = 2.0 + proximity
-	_outer_ring.scale = Vector2(1.0, 0.52) * (ring_radius / 18.0)
-	_secondary_ring.default_color = Color(color.r, color.g, color.b, strength * 0.28)
-	_secondary_ring.scale = Vector2(1.0, 0.52) * ((ring_radius + 7.0 + pulse * 2.0) / 26.0)
-
-	_beacon_glow.default_color = Color(color.r, color.g, color.b, strength * 0.20)
-	_beacon_glow.width = 4.0 + proximity * 2.0
-	_beacon_core.default_color = Color(color.r, color.g, color.b, strength * 0.72)
-	_target_glyph.position.y = -49.0 - pulse * 3.0
-	_target_glyph.color = Color(color.r, color.g, color.b, strength)
-	_target_glyph.scale = Vector2.ONE * (1.0 + proximity * 0.30)
-	_target_core.position.y = _target_glyph.position.y
-	_target_core.scale = Vector2.ONE * (1.0 + proximity * 0.8)
-	_target_core.color = Color(1.0, 1.0, 1.0, strength)
-
-	for i in _sparks.size():
-		var spark := _sparks[i]
-		if spark == null:
-			continue
-		var angle := _time * (0.7 + proximity) + TAU * float(i) / 4.0
-		var point := Vector2(cos(angle) * (ring_radius + 5.0), -2.0 + sin(angle) * (ring_radius * 0.55))
-		spark.position = point
-		spark.scale = Vector2.ONE * (0.8 + proximity * 0.55)
-		spark.color = Color(color.r, color.g, color.b, strength * 0.9)
+	# The arrow is an authored texture. Move and rotate it, never generate artwork.
+	var bob := sin(_time * 3.1) * 5.0
+	var local_anchor := Vector2(0, -_height + bob)
+	var canvas := get_global_transform_with_canvas()
+	var projected := canvas * local_anchor
+	var viewport := get_viewport_rect().size
+	var margin := Vector2(48, 90)
+	var safe := Rect2(margin, (viewport - margin * 2.0).max(Vector2.ONE))
+	if safe.has_point(projected):
+		_arrow.position = local_anchor
+		_arrow.rotation = 0.0
+	else:
+		var edge := projected.clamp(safe.position, safe.end)
+		_arrow.position = canvas.affine_inverse() * edge
+		var direction := canvas.affine_inverse().basis_xform(projected - edge)
+		_arrow.rotation = direction.angle() - PI / 2.0
+	_arrow.modulate.a = 0.9 + 0.1 * sin(_time * 3.1)

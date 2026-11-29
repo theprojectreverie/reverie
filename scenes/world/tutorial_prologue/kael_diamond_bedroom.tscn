@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bnijj6jw6h2fv"]
 
+[ext_resource type="PackedScene" path="res://scenes/world/quest_destination_marker.tscn" id="quest_guide_arrow"]
+
 [ext_resource type="Texture2D" uid="uid://bcwv6g7uvvv8d" path="res://assets/tutorial_prologue/DiamondBedroom/diamond_bedroom.png" id="1"]
 [ext_resource type="Script" uid="uid://c2kcesknir0wn" path="res://scripts/world/tutorial_prologue/bedroom_exit_trigger.gd" id="exit_script"]
 [ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="player_scene"]
@@ -106,3 +108,6 @@ polygon = PackedVector2Array(-126.662674, -185, -89.662674, -185, -89.662674, -5
 scene_min_zoom = 1.05
 
 [node name="TutorialTouchControls" parent="." instance=ExtResource("tutorial_touch")]
+
+[node name="TutorialGuideArrow" parent="." instance=ExtResource("quest_guide_arrow")]
+tutorial_mode = "bedroom"

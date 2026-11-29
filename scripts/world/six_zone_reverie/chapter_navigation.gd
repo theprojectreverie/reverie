@@ -63,6 +63,7 @@ static func _target(zone: Node2D, node: Node2D, title: String, detail: String, q
 	var result := {"title":title,"text":detail,"quest_id":quest_id,"valid":is_instance_valid(node),"destination":destination,"portal":destination>=0}
 	if is_instance_valid(node):
 		result["position"] = node.global_position
+		result["arrow_height"] = 72.0 if destination >= 0 else (190.0 if node.name == "GeraldChallenge" else 112.0)
 		var player := zone.get("checkpoint_player") as Node2D
 		if is_instance_valid(player):
 			var delta := node.global_position - player.global_position
@@ -92,7 +93,12 @@ static func _quest_target(zone: Node2D, id: String) -> Dictionary:
 	var detail := str(step.get("text",""))
 	var target := str(step.get("target",""))
 	var node: Node2D
-	if id == "elathra_first_audience":
+	if id == "village_crimson_duel" or id == "village_nyx_duel":
+		node = zone.get_node_or_null("VillageMap/" + ("CrimsonEncounter" if id == "village_crimson_duel" else "NyxEncounter")) as Node2D
+		if node != null and (not node.visible or not bool(node.get("_battle_ready"))):
+			node = null
+		detail = "Challenge Crimson Witch" if id == "village_crimson_duel" else "Challenge Nyx"
+	elif id == "elathra_first_audience":
 		node = zone.get_node_or_null("Zone/RoyalGardenV3Decorations/Elathra") as Node2D
 	elif id == "cassien_resurrection":
 		node = zone.get_node_or_null("CassienRitual") as Node2D
@@ -122,6 +128,18 @@ static func _local(zone: Node2D) -> Dictionary:
 	var domain = GameState.quest_domain
 	var i := index(zone)
 	if i == 0:
+		var sync := zone.get_node_or_null("StoryVillageProgressionSync")
+		if sync != null:
+			if not sync.has_fresh_status():
+				return _target(zone,null,"Village","Connecting to verified story progress")
+			for pair in [["village_crimson_encounter","village_crimson_duel"],["village_nyx_encounter","village_nyx_duel"]]:
+				if not sync.recruit_dialogue_seen(pair[0]):
+					return _quest_target(zone,pair[1])
+			if not sync.won("gerald_boss_encounter"):
+				return _target(zone,zone.get_node_or_null("VillageMap/GeraldBossSpawn/GeraldChallenge") as Node2D,"The Fallen Guardian","Challenge Gerald with your allies","village_gerald_trial")
+			if bool(domain.flags.get("village_gerald_backstory_pending",false)):
+				return _target(zone,null,"The Fallen Guardian","Witness Gerald's memories","gerald_story")
+			return {}
 		if not bool(domain.flags.get("village_gerald_defeated",false)):
 			for quest in VILLAGE_QUESTS:
 				if domain.quest_state(quest) != "active":
@@ -129,10 +147,7 @@ static func _local(zone: Node2D) -> Dictionary:
 				if quest == "village_gerald_trial":
 					return _target(zone,zone.get_node_or_null("VillageMap/GeraldBossSpawn/GeraldChallenge") as Node2D,"The Fallen Guardian","Challenge Gerald with your allies",quest)
 				return _quest_target(zone,quest)
-			var sync := zone.get_node_or_null("StoryVillageProgressionSync")
-			if sync != null and not bool(sync.get("_fresh")):
-				return _target(zone,null,"Village","Connecting to verified story progress")
-			return _target(zone,zone.get_node_or_null("VillageMap/GeraldBossSpawn/GeraldChallenge") as Node2D,"The Fallen Guardian","Speak to Gerald and defeat him","gerald_story")
+			return _target(zone,null,"Village","Preparing the next village challenge")
 		if bool(domain.flags.get("village_gerald_backstory_pending",false)):
 			return _target(zone,null,"The Fallen Guardian","Witness Gerald's memories","gerald_story")
 	elif i == 1 and zone.has_node("StoryGardenCombatSync"):

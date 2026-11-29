@@ -1,5 +1,9 @@
 [gd_scene format=3 uid="uid://54n65hcnm8f7"]
 
+[ext_resource type="Texture2D" path="res://assets/ui/quest_guide/gilded_arrow.png" id="guide_arrow_texture"]
+
+[ext_resource type="PackedScene" path="res://scenes/world/quest_destination_marker.tscn" id="quest_guide_arrow"]
+
 [ext_resource type="Texture2D" uid="uid://dc4l1ogco38b3" path="res://assets/tutorial_prologue/Reverie_Tutorial_Asset_Pack/Training_Ground/cleaned_props/stone_brazier.png" id="4_ms181"]
 [ext_resource type="Texture2D" uid="uid://d4a25tvpoxbxu" path="res://assets/tutorial_prologue/Reverie_Tutorial_Asset_Pack/Training_Ground/cleaned_props/barrels_and_sack.png" id="13_vao4a"]
 [ext_resource type="Texture2D" uid="uid://bafgykph6i0ov" path="res://assets/tutorial_prologue/Reverie_Tutorial_Asset_Pack/Training_Ground/cleaned_props/hanging_training_dummy.png" id="14_o3lbc"]
@@ -396,5 +400,23 @@ position = Vector2(0, -82)
 
 [node name="TutorialTouchControls" parent="." instance=ExtResource("tutorial_touch")]
 training_actions = true
+
+[node name="TutorialGuideArrow" parent="." instance=ExtResource("quest_guide_arrow")]
+tutorial_mode = "training"
+
+[node name="GuideArrow" type="TextureRect" parent="TutorialHUD/SparDialogue/Content/Continue"]
+visible = false
+layout_mode = 0
+offset_left = -48.0
+offset_top = 0.0
+offset_right = -16.0
+offset_bottom = 48.0
+rotation = -1.5707963
+pivot_offset = Vector2(16,24)
+texture_filter = 1
+mouse_filter = 2
+texture = ExtResource("guide_arrow_texture")
+expand_mode = 1
+stretch_mode = 5
 
 [editable path="Kael"]
